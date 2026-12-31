@@ -149,6 +149,21 @@ async function main(state) {
   const text=await download(p,'Save 24 ready links as text');
   assert(text.includes(base+'45 | Link 45'));
   assert(!text.includes(base+'44 | Link 44'));
+  await p.click('#export');
+  const html=await download(p,'Save ready links as bookmarks');
+  assert.equal(html.split('<DT><A HREF=').length-1,24);
+  assert(html.includes(base+'45'));
+  assert(!html.includes(base+'44'));
+  await p.keyboard.press('Escape');
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{
+    configurable:true,value:{writeText:async text=>{window.copied=text;}}
+  }));
+  await p.click('#export');
+  await p.getByRole('button',by('Copy ready URLs')).click();
+  const copied=await p.evaluate(()=>window.copied);
+  assert.equal(copied.split('\n').length,24);
+  assert.equal(copied.split('\n')[0],base+'45');
+  assert.equal(await p.evaluate(()=>chrome.permissions.contains({permissions:['tabs']})),false);
   await p.reload();
   await p.waitForSelector('#reference:visible');
   assert.deepEqual(await tabs(p),['45','46','48']);

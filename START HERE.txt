@@ -12,10 +12,11 @@ To open tabs in Chrome
 
 To compare two lists
 
-Choose examples/reading-list.txt and then Compare lists. Choose
-examples/already-saved.txt. You should see 10 ready links from 17 rows.
-Two of the five matching addresses occur twice. Choose Export to save
-just the missing links. Opening a real batch visits those websites.
+Choose examples/reading-list.txt and examples/already-saved.txt together.
+Review the side labeled reading-list.txt. You should see 10 ready links
+from 17 rows. Two of the five matching addresses occur twice. Use Export
+to save just the missing links as bookmarks, text or plain URLs on the
+clipboard. Opening a real batch visits those websites.
 
 To keep your place
 
@@ -29,5 +30,6 @@ whose status is uncertain. Inspect your tabs before retrying those links.
 To work without installing the extension
 
 Download tabspool.html from the same release. Open it in your browser to
-compare lists and save text files while offline. It cannot read your
-windows or open batches. Export your progress before closing the page.
+compare lists and export missing links as bookmarks or text offline.
+Try a comparison starts a two-file example. This page cannot read your
+open tabs or open batches. Save progress before closing the page.

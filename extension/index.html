@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Open a saved tab list in small batches. Filter, skip duplicates and save your progress without closing your open tabs.">
@@ -37,13 +39,15 @@
   </svg>
   <header class="top wrap">
     <button id="home" aria-label="Tabspool home"><img src="mark.svg" alt="" width="39" height="39">Tabspool</button>
-    <nav aria-label="Utilities">
+    <nav aria-label="Utilities" id="topTools">
+      <button id="getExtension" class="navbtn" hidden aria-label="Get the Chrome extension"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-download"/></svg><span>Chrome extension</span></button>
       <button id="backup" class="navbtn" hidden><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-windows"/></svg><span>Back up open tabs</span></button>
       <button id="help" class="navbtn"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-help"/></svg><span>Help</span></button>
       <button id="theme" class="icon" aria-label="Switch color theme"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-moon"/></svg></button>
     </nav>
   </header>
   <main class="wrap">
+    <noscript>Enable JavaScript to compare bookmarks on this device. No files are sent to a server.</noscript>
     <div id="error" role="alert" hidden tabindex="-1"><span></span><button class="icon" id="dismiss" aria-label="Dismiss"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button></div>
     <section id="start" aria-labelledby="headline">
       <div class="introduction">
@@ -119,12 +123,12 @@
         <div class="paper">
           <textarea id="paste" wrap="off" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="formats" placeholder="Paste one link per line…"></textarea>
           <div class="row fileline">
-            <button id="pick" class="light"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-folder"/></svg> Choose file</button>
-            <span>or drop it here</span>
+            <button id="pick" class="light"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-folder"/></svg> Choose files</button>
+            <span>or drop up to two</span>
           </div>
         </div>
-        <input id="file" type="file" accept=".txt,.html,.htm,.json,.tsv,text/plain,text/html,application/json" hidden>
-        <p id="formats">OneTab text, bookmarks HTML or Tabspool JSON</p>
+        <input id="file" type="file" multiple accept=".txt,.html,.htm,.json,.tsv,text/plain,text/html,application/json" hidden>
+        <p id="formats">OneTab text, bookmarks HTML or Tabspool JSON. Choose two files to compare them.</p>
         <button id="import" class="primary">Review tabs <svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></button>
         <button id="sample" class="link"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-sample"/></svg> Try an example list</button>
       </div>
@@ -172,6 +176,7 @@
               <div><label><input type="radio" name="batch" value="1"><span>1</span></label><label><input type="radio" name="batch" value="3" checked><span>3</span></label><label><input type="radio" name="batch" value="5"><span>5</span></label><label><input type="radio" name="batch" value="10"><span>10</span></label></div>
             </fieldset>
             <button id="action" class="primary"></button>
+            <button id="copyReady" class="light" hidden><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Copy ready URLs</span></button>
             <button id="pause" class="light" hidden>Stop after this tab</button>
             <p id="progress" role="status"></p>
             <div id="comparison">
@@ -188,8 +193,8 @@
     <div id="locked" hidden class="notice"><span>Tabspool is open in another tab. Use that tab or close it and try again here.</span><button class="light" id="retry">Try again</button></div>
     <div id="resume" hidden class="notice"><span></span><button class="link" id="continue">Return to list</button></div>
   </main>
-  <footer class="wrap"><span><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-lock"/></svg> Processed on this device</span><button id="privacy" class="link">How it works</button></footer>
-  <div id="drop" hidden>Drop your saved tab list</div>
+  <footer class="wrap"><span><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-lock"/></svg> Processed on this device</span><button id="privacy" class="link">Privacy</button></footer>
+  <div id="drop" hidden>Drop a list or two files to compare</div>
   <dialog id="sheet" aria-labelledby="modalTitle">
     <div class="row"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Close"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button></div>
     <div id="content"></div><div id="buttons"></div>

@@ -1,6 +1,6 @@
 {
   "name": "tabspool",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Preview and restore saved browser tabs in batches.",
   "license": "MIT",
@@ -13,7 +13,10 @@
     "test:browser": "node tests/browser.mjs",
     "icons": "node scripts/icons.mjs",
     "build": "node scripts/preview.mjs",
-    "test:preview": "node tests/preview.mjs"
+    "test:preview": "node tests/preview.mjs",
+    "pages": "node scripts/preview.mjs docs index.html",
+    "test:pages": "node tests/preview.mjs docs/index.html --hosted",
+    "screens": "node scripts/screens.mjs"
   },
   "devDependencies": {
     "esbuild-wasm": "0.28.2",

@@ -1,6 +1,7 @@
 import {asText,backupTabs,MAX_BYTES,parseInput,serialize} from './importer.js';
 import {openURLs} from './plan.js';
-import {count,dialog} from './view.js';
+import {$,count,dialog,el} from './view.js';
+import {addressesOnly,asBookmarks} from './recovery.js';
 
 const grant={permissions:['tabs']};
 export const installed=location.protocol==='chrome-extension:'&&!!globalThis.chrome?.storage?.session;
@@ -38,7 +39,8 @@ export async function readFile(file) {
 export function download(data,filename) {
   const a=document.createElement('a');
   a.download=filename;
-  const type=filename.endsWith('.json')?'application/json':'text/plain;charset=utf-8';
+  const type=filename.endsWith('.json')?'application/json':
+    filename.endsWith('.html')?'text/html;charset=utf-8':'text/plain;charset=utf-8';
   a.href=URL.createObjectURL(new Blob([data],{type}));
   document.body.append(a);
   a.click();
@@ -46,18 +48,55 @@ export function download(data,filename) {
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 
-export function exportChoices(list,queue,problem) {
+export function saveBookmarks(queue) {
+  download(asBookmarks(queue),'tabspool-bookmarks.html');
+  dialog('Bring these links into your browser',[
+    'Save tabspool-bookmarks.html, then choose Import bookmarks in your browser’s bookmark manager.',
+    'The file contains '+count(queue.length,'link')+' grouped by folder. Importing twice may create duplicates. No tabs were opened.'
+  ],[['Done',()=>{},'primary']]);
+}
+
+export async function copyReady(queue) {
+  const text=addressesOnly(queue);
+  const progress=$('progress');
+  progress.textContent='Copying…';
+  try {
+    await navigator.clipboard.writeText(text);
+    const message='Copied '+count(queue.length,'link')+'.';
+    progress.textContent=message;
+  } catch {
+    progress.textContent='';
+    const field=el('textarea');
+    field.readOnly=true;
+    field.autocomplete='off';
+    field.spellcheck=false;
+    field.value=text;
+    field.setAttribute('aria-label','Ready links to copy');
+    dialog('Copy these links',[
+      'Your browser blocked automatic copying. Use the Copy command on the selected text.',field
+    ]);
+    field.focus();
+    field.select();
+  }
+}
+
+export function exportChoices(list,queue,problem,batch=null) {
   const text=queue.length&&!problem?['Save '+count(queue.length,'ready link')+' as text',
     ()=>download(asText(queue),'tabspool-ready.txt')]:null;
   const choices=[
     ['Save progress as JSON',()=>download(serialize(list),'tabspool-progress.json'),'primary'],
     text,
+    text&&batch?['Save the next batch ('+count(Math.min(3,queue.length),'link')+')',batch]:null,
+    ...(installed&&text?[
+      ['Save ready links as bookmarks',()=>saveBookmarks(queue)],
+      ['Copy ready URLs',()=>copyReady(queue)]
+    ]:[]),
     ['Save all usable links as text',()=>download(asText(list.rows),'tabspool-links.txt')]
   ].filter(Boolean);
   dialog('Export your list',[
-    'JSON keeps the full list, filters, exclusions and progress. Open the file in Tabspool to resume after restarting Chrome.',
+    'JSON keeps the full list, filters, exclusions and progress. Load it in Tabspool to resume later.',
     'Text exports contain links, titles and group headings. Ready links follow the current filters. Saving all links includes duplicates and opened tabs.',
-    'Files can include private addresses, search terms and access links. Store them somewhere safe.'
+    'Exports can include private addresses, search terms and access links. Store them somewhere safe.'
   ],choices);
 }
 

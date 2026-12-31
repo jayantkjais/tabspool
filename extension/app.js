@@ -1,7 +1,9 @@
 import {asText,parseInput,serialize} from './importer.js';
 import {excludedByUser,matchSecondList,openBatch} from './plan.js';
 import {forgetQueue,recall,replaceQueue,saveProgress} from './persistence.js';
-import {addresses,askAccess,backupPrompt,download,exportChoices,hasAccess,installed,readFile,removeAccess} from './transfer.js';
+import {addresses,askAccess,backupPrompt,copyReady,download,exportChoices,hasAccess,
+  installed,readFile,removeAccess,saveBookmarks} from './transfer.js';
+import {compareFiles} from './recovery.js';
 import {sample} from './example.js';
 import {$,announce,bind,close,count,dialog,el,fail,render,run,selectList,status,syncInputs} from './view.js';
 
@@ -11,7 +13,7 @@ let working=false;
 let stopped=false;
 let owner=false;
 let rangeTimer;
-const ui={open:null,page:0,view:'all'};
+const ui={open:null,page:0,view:'all',web:!installed};
 
 function theme(dark) {
   document.documentElement.dataset.dark=String(dark);
@@ -36,18 +38,35 @@ bind('theme',()=>{
 function help() {
   const examples=el('code','https://example.org/ | A page title\nhttps://example.org/read\n\n# Books\nhttps://example.com/');
   dialog('How Tabspool works',[
-    'Paste a OneTab export or one full web address per line. Blank lines separate groups. You can also drop a browser bookmarks HTML file or a Tabspool JSON backup.',
+    'Paste a OneTab export or one full web address per line. Blank lines separate groups. You can also choose a bookmarks HTML export or a Tabspool JSON backup.',
+    'Drop two files together to see what’s unique to each. Choose the list to recover. You can also start with one list, then use Compare lists to paste another.',
     examples,
     'For a section, enter 41–70 or 2, 8–12. The batch follows the range, search and group together. Numbers refer to the original rows. Select a title to see the full address.',
     'Only the first eligible copy of each address is queued. Paths, query strings and fragments matter. If Chrome restored some tabs, compare open windows or a second saved list to skip matches.',
     installed?'Review unfamiliar links before opening. Every batch needs a click. Opening a page contacts that website. The list itself stays in your browser.':
-      'This preview can sort and export lists. Use the Chrome extension to restore tabs directly.',
+      'Save ready URLs as a bookmarks file to import into another browser. Copy ready URLs puts one address per line on your clipboard. The web app never opens the links.',
     'Use Export to keep a copy of your progress. A backup cannot recover tabs that were never saved or restore a signed-in session.'
   ]);
 }
 
 bind('help',help);
-bind('privacy',help);
+bind('privacy',()=>dialog('Your links stay on this device',[
+  'Tabspool reads the files and text you provide in this browser. It never loads imported pages or their icons to compare lists. No analytics or accounts.',
+  installed?'Chrome keeps the queue in session storage. Backups and comparisons with open windows require optional tabs access. Opening a batch visits the selected websites.':
+    'Your list lives in this page. Download progress before closing or reloading. Only your color theme is stored in this browser.',
+  'A link may contain a private search or access token. Keep exports private. Copying URLs places them on the system clipboard, which may sync to other devices.'
+]));
+bind('getExtension',()=>{
+  const link=el('a','Get Tabspool for desktop Chrome');
+  link.href='https://github.com/jayantkjais/tabspool/releases/latest';
+  link.rel='noopener noreferrer';
+  link.target='_blank';
+  dialog('Open missing tabs in batches',[
+    'To compare your list with open windows or to open up to ten tabs per click, use the desktop Chrome extension.',
+    'To continue in the extension, save progress as JSON. Download and extract the ZIP from GitHub. In chrome://extensions turn on Developer mode, choose Load unpacked and select its extension folder.',
+    link
+  ]);
+});
 bind('close',close);
 bind('dismiss',()=>{ $('error').hidden=true; });
 $('sheet').addEventListener('close',()=>{
@@ -60,7 +79,7 @@ $('sheet').addEventListener('close',()=>{
 function busy(value,batch=false) {
   working=value;
   for (const node of document.querySelectorAll(
-    '#start, #home, #backup, #resume, .summary, .collection, #sizes, #comparison, #preview, #refresh, #unsure, #help, #privacy'
+    '#start, #home, #backup, #getExtension, #resume, .summary, .collection, #sizes, #comparison, #preview, #refresh, #unsure, #help, #privacy, #copyReady'
   )) node.inert=value;
   $('desk').setAttribute('aria-busy',String(value));
   $('action').inert=value;
@@ -83,11 +102,10 @@ function refresh() {
   $('rows').inert=false;
   page=render(list,ui);
   if (!installed&&!list.demo) {
-    $('memory').textContent='Preview only. Export your progress before leaving this page.';
+    $('memory').textContent='Import the bookmarks file in your browser or copy just the URLs. Export progress before leaving.';
     $('detect').parentElement.hidden=true;
     $('why').hidden=true;
     $('comparison').hidden=!list.matched;
-    if (page.canOpen&&page.next.length) $('action').textContent='Save '+count(page.next.length,'link');
   }
 }
 
@@ -161,7 +179,7 @@ async function adopt(next) {
 function offer(next) {
   if (!list||list.demo) return adopt(next);
   dialog('Replace your list?',[
-    'You’re reviewing '+list.name+' with '+count(list.rows.length)+'. Replacing the list removes its saved position from this session. Your Chrome tabs stay open.',
+    'You’re reviewing '+list.name+' with '+count(list.rows.length)+'. Replacing the list removes its saved position from this session. Your open tabs stay in place.',
     'Save progress first if you might want to return to this list.'
   ],[
     ['Save current progress',()=>download(serialize(list),'tabspool-progress.json'),'primary'],
@@ -198,7 +216,16 @@ bind('clear',()=>{
 });
 
 bind('import',()=>offer(parseInput($('paste').value)));
-bind('sample',()=>offer(sample()));
+bind('sample',()=>{
+  const example=sample();
+  if (installed) return offer(example);
+  // Let web users test the real bookmark export with the bundled example.
+  // Never mix the sample with a user’s open windows or saved session.
+  const saved=[1,3,6,7,15].map(n=>example.rows[n-1].url).join('\n');
+  const first=parseInput(asText(example.rows),'Example · Reading list');
+  const second=parseInput(saved,'Example · Already saved');
+  return comparePair(first,second);
+});
 bind('pick',()=>$('file').click());
 bind('insert',async()=>{
   const target=$('paste');
@@ -213,32 +240,81 @@ bind('insert',async()=>{
   }
 });
 
-async function fileInput(file,reference=false) {
-  if (!file||working) return;
-  const next=await exclusive(()=>readFile(file));
-  if (!next) return;
-  if (!reference) return offer(next);
-  list.matched=matchSecondList(list,next);
+function applyComparison(other) {
+  list.matched=matchSecondList(list,other);
   change({filters:true});
   announce($('reference').querySelector('p').textContent);
+  $('clearReference').focus({preventScroll:true});
+}
+
+function comparePair(a,b) {
+  const {onlyA,onlyB,shared}=compareFiles(a,b);
+  const summary=el('div',null,'difference');
+  const item=(side,list,total)=>{
+    const row=el('div');
+    row.append(el('span',side),el('strong',list.name),el('span',count(total,'unique link')));
+    summary.append(row);
+  };
+  item('A',a,onlyA);
+  item('B',b,onlyB);
+  const recover=(base,other)=>()=>{
+    base.matched=matchSecondList(base,other);
+    return offer(base);
+  };
+  const message=onlyA+onlyB
+    ? 'Choose the file you want to recover. Shared links will be skipped.'
+    : 'Both files have the same web addresses. Titles, folders and repeated entries can differ.';
+  dialog('Compare two files',[
+    message,summary,
+    count(shared,'distinct link')+' in both files. Counts ignore unsupported addresses.'+
+      ([a,b].some(f=>f.done.size||f.excluded.size||f.held.size||f.options.group||f.options.range||f.options.search)?
+        ' Saved filters and progress apply during review.':'')
+  ],[
+    ['Review A without B',recover(a,b),onlyA||!onlyB?'primary':'light'],
+    ['Review B without A',recover(b,a),!onlyA&&onlyB?'primary':'light'],
+    ['Cancel',()=>{},'link']
+  ]);
+}
+
+async function fileInput(files,reference=false) {
+  if (!files.length||working) return;
+  if (files.length>2||(reference&&files.length>1)) {
+    throw Error(reference?'Choose a single comparison file.':'Choose a list or two files to compare.');
+  }
+  const parsed=await exclusive(async()=>{
+    const result=[];
+    for (const file of files) result.push(await readFile(file));
+    return result;
+  });
+  if (!parsed) return;
+  if (reference) return applyComparison(parsed[0]);
+  if (parsed.length===2) return comparePair(...parsed);
+  return offer(parsed[0]);
 }
 
 for (const id of ['file','referenceFile']) bind(id,e=>{
-  const file=e.target.files[0];
+  const files=Array.from(e.target.files);
   e.target.value='';
-  return fileInput(file,id==='referenceFile');
+  return fileInput(files,id==='referenceFile');
 },'change');
 
 let entered=0;
 function hasFiles(e) { return (e.dataTransfer?.types||[]).includes('Files'); }
+function acceptsDrop() { return owner&&!working&&!$('sheet').open; }
 window.addEventListener('dragenter',e=>{
   if (!hasFiles(e)) return;
   e.preventDefault();
-  if (owner&&!working&&!$('sheet').open) { entered++; $('drop').hidden=false; }
+  if (!acceptsDrop()) return;
+  entered++;
+  if (entered===1) {
+    $('drop').textContent=$('desk').hidden?'Drop a list or two files to compare':
+      list.demo?'Drop a list to leave the example':'Drop one file to compare with this list';
+    $('drop').hidden=false;
+  }
 });
 window.addEventListener('dragleave',()=>{
   entered=Math.max(0,entered-1);
-  if(!entered) $('drop').hidden=true;
+  if (!entered) $('drop').hidden=true;
 });
 window.addEventListener('dragover',e=>{if (hasFiles(e)) e.preventDefault();});
 window.addEventListener('drop',e=>{
@@ -246,15 +322,39 @@ window.addEventListener('drop',e=>{
   e.preventDefault();
   entered=0;
   $('drop').hidden=true;
-  if (!owner||working||$('sheet').open) return;
-  if (e.dataTransfer.files.length!==1) return fail(Error('Drop one file at a time.'));
-  run(()=>fileInput(e.dataTransfer.files[0]));
+  if (!acceptsDrop()) return;
+  const files=Array.from(e.dataTransfer.files);
+  if (!files.length) return fail(Error('Drop a saved file or use Choose files.'));
+  run(()=>fileInput(files,!$('desk').hidden&&!list.demo));
 });
 
-bind('compare',()=>dialog('Find missing tabs',[
-  'Choose a second saved list. If this list is a backup, compare it with a newer export to see which links are still missing.',
-  'Exact address matches will be skipped in every group. Only matching row numbers are saved. The other file stays unchanged.'
-],[['Choose comparison file',()=>$('referenceFile').click(),'primary']]));
+bind('compare',()=>{
+  const field=el('textarea');
+  field.setAttribute('aria-label','Second list');
+  field.autocomplete='off';
+  field.autocapitalize='none';
+  field.spellcheck=false;
+  field.placeholder='Paste the second list here…';
+  const feedback=el('p',null,'inlineError');
+  feedback.setAttribute('role','alert');
+  const submit=el('button','Compare pasted links','light');
+  submit.disabled=true;
+  field.addEventListener('input',()=>{
+    submit.disabled=!field.value.trim();
+    feedback.textContent='';
+  });
+  submit.addEventListener('click',()=>{
+    let other;
+    try { other=parseInput(field.value); }
+    catch (error) { feedback.textContent=error.message; field.focus(); return; }
+    close();
+    applyComparison(other);
+  });
+  dialog('Find missing tabs',[
+    'Compare your list with a newer export. Exact matches will be skipped. Only matching row numbers are saved.',
+    field,feedback,submit
+  ],[['Choose comparison file',()=>$('referenceFile').click(),'primary']]);
+});
 bind('sampleCompare',()=>{
   const recent=[1,2,5,8,15].map(n=>list.rows[n-1]);
   list.matched=matchSecondList(list,{rows:recent});
@@ -292,6 +392,7 @@ for (const [id,key] of [['range','range'],['query','search'],['group','group']])
     clearTimeout(rangeTimer);
     if (list.rows.length>3000&&id!=='group') {
       $('action').disabled=true;
+      $('copyReady').disabled=true;
       $('rows').inert=true;
       $('markAll').disabled=true;
       rangeTimer=setTimeout(refresh,130);
@@ -390,9 +491,27 @@ for (const id of ['rows','preview']) bind(id,e=>{
   if (item) inspect(item);
 });
 
+function saveBatch() {
+  const preview=page.next;
+  download(asText(preview),'tabspool-batch.txt');
+  dialog('Keep your place',[
+    'Your browser requested a text file with '+count(preview.length,'link')+'. No websites were opened.',
+    'If you have finished with these links, exclude them to move to the next batch. You can include them again from Skipped.'
+  ],[
+    ['Exclude these links',()=>{ excludedByUser(list,preview,false);change(); },'primary'],
+    ['Keep in queue',()=>{}]
+  ]);
+}
+
 bind('export',()=>{
   refresh();
-  exportChoices(list,page.queue,page.problem);
+  exportChoices(list,page.queue,page.problem,!installed&&!list.demo?saveBatch:null);
+});
+
+bind('copyReady',async()=>{
+  if (page.problem||!page.canOpen||!page.queue.length) return;
+  await exclusive(()=>copyReady(page.queue));
+  if (!$('sheet').open) $('copyReady').focus({preventScroll:true});
 });
 
 bind('backup',()=>backupPrompt(ui.open!==null));
@@ -440,14 +559,7 @@ bind('action',async()=>{
   }
   const preview=page.next;
   if (!installed&&!list.demo) {
-    download(asText(preview),'tabspool-batch.txt');
-    dialog('Keep your place',[
-      'Your browser requested a text file with '+count(preview.length,'link')+'. The preview leaves websites closed.',
-      'If you have finished with these links, exclude them to move to the next batch. You can include them again from Skipped.'
-    ],[
-      ['Exclude these links',()=>{ excludedByUser(list,preview,false);change(); },'primary'],
-      ['Keep in queue',()=>{}]
-    ]);
+    saveBookmarks(page.queue);
     return;
   }
   stopped=false;
@@ -496,9 +608,8 @@ bind('action',async()=>{
 async function start() {
   owner=true;
   $('backup').hidden=!installed;
+  $('getExtension').hidden=installed;
   if (!installed) {
-    $('headline').textContent='Find the missing tabs.';
-    $('lead').textContent='Preview which links you still need and export a clean list. The Chrome extension also opens tabs in small batches.';
     busy(false);
     return;
   }

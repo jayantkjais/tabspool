@@ -106,7 +106,7 @@ function nextLine(row) {
   return b;
 }
 
-function filterButtons(current,stats,demo) {
+function filterButtons(current,stats,demo,web) {
   const host=$('views');
   for (const [key,[name]] of Object.entries(views)) {
     let b=host.querySelector('[data-view="'+key+'"]');
@@ -116,7 +116,7 @@ function filterButtons(current,stats,demo) {
       b.append(el('span'));
       host.append(b);
     }
-    b.hidden=key==='held'&&!stats.held&&current!==key;
+    b.hidden=(key==='held'||(web&&key==='done'))&&!stats[key]&&current!==key;
     b.setAttribute('aria-pressed',String(key===current));
     b.replaceChildren(key==='done' && demo?'Rehearsed':name,el('span',number(stats[key])));
   }
@@ -154,17 +154,19 @@ export function syncInputs(list) {
 
 export function render(list,ui) {
   const demo=!!list.demo;
+  const web=ui.web&&!demo;
   let result,problem='';
   try { result=plan(list,ui.open); }
   catch(e) { problem=e.message; }
   $('rangeError').hidden=!problem;
   $('rangeError').textContent=problem;
   $('range').setAttribute('aria-invalid',String(!!problem));
-  const {items=[],next=[],queue=[],counts={}}=result||{};
+  const {items=[],queue=[],counts={}}=result||{};
+  const next=web?queue.slice(0,3):(result?.next||[]);
   const totals={all:items.length,ready:queue.length,done:counts.done||0,held:counts.held||0};
   totals.paused=totals.all-totals.done-totals.held-totals.ready;
   if (ui.view==='held'&&!totals.held) ui.view='all';
-  filterButtons(ui.view,totals,demo);
+  filterButtons(ui.view,totals,demo,web);
   const rows=ui.view==='all'?items:items.filter(views[ui.view][1]);
   const pages=Math.max(1,Math.ceil(rows.length/perPage));
   ui.page=Math.max(0,Math.min(ui.page,pages-1));
@@ -183,8 +185,8 @@ export function render(list,ui) {
   $('next').disabled=ui.page+1>=pages;
   $('empty').hidden=!!shown.length || !!problem;
   $('empty').querySelector('p').textContent='No tabs match these filters.';
-  $('caption').textContent=count(list.rows.length)+'  ·  '+number(list.done.size)+(demo?' rehearsed':' opened')+
-    (totals.all===list.rows.length?'':'  ·  '+number(totals.all)+' in range');
+  $('caption').textContent=count(list.rows.length)+(web&&!list.done.size?'':'  ·  '+number(list.done.size)+(demo?' rehearsed':' opened'))+
+    (totals.all===list.rows.length?'':'  ·  '+number(totals.all)+' in view');
   $('unsure').hidden=!list.held.size;
   $('unsure').querySelector('span').textContent=count(list.held.size)+' may already have opened. Check before trying again.';
   $('reference').hidden=!list.matched;
@@ -203,8 +205,11 @@ export function render(list,ui) {
     'Optional. Chrome will ask for permission to read open tab addresses.';
   $('scope').textContent=problem?'Fix the range before continuing.':
     number(queue.length)+' ready  ·  '+number(totals.paused)+' skipped';
+  $('queueTitle').textContent=web?'Restore list':'Next batch';
+  $('sizes').hidden=web;
   const preview=$('preview');
   preview.replaceChildren(...next.map(nextLine));
+  if (web&&queue.length>next.length) preview.append(el('p','Plus '+count(queue.length-next.length,'more link')+'.','more'));
   preview.scrollTop=0;
   if (!next.length) preview.append(el('p',problem?'Waiting for a valid range.':
     !items.length?'Clear the filters to see the rest of your list.':
@@ -214,6 +219,9 @@ export function render(list,ui) {
   const canOpen=ui.view==='ready'||ui.view==='all';
   const action=$('action');
   action.textContent=next.length?(canOpen?(demo?'Rehearse ':'Open ')+count(next.length):'Review ready tabs'):'No tabs ready';
+  if (web&&next.length&&canOpen) action.textContent='Save '+count(queue.length,'bookmark');
   action.disabled=!next.length;
+  $('copyReady').hidden=!web;
+  $('copyReady').disabled=!queue.length||!canOpen;
   return {shown,next,queue,canOpen,problem};
 }

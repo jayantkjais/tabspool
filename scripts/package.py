@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDED = """app.js example.js importer.js index.html launch.js manifest.json
-mark.svg persistence.js plan.js style.css transfer.js view.js""".split()
+mark.svg persistence.js plan.js recovery.js style.css transfer.js view.js""".split()
 EXAMPLES = ['reading-list.txt', 'already-saved.txt']
 FONTS = ['public-sans', 'jetbrains-mono', 'bricolage']
 
@@ -18,8 +18,11 @@ def entries():
     manifest = json.loads((ROOT / 'extension/manifest.json').read_text('utf-8'))
     if manifest['permissions'] != ['storage'] or manifest['optional_permissions'] != ['tabs']:
         raise ValueError('Check the shipping permissions')
-    if 'host_permissions' in manifest or 'content_scripts' in manifest:
+    if manifest.keys() & {'host_permissions', 'optional_host_permissions', 'content_scripts',
+                          'externally_connectable', 'web_accessible_resources'}:
         raise ValueError('Unexpected site access')
+    if manifest.get('incognito') != 'not_allowed':
+        raise ValueError('Unexpected private window policy')
     icons = set(manifest['icons'].values()) | set(manifest['action']['default_icon'].values())
     if {f'icons/{size}.png' for size in (16, 24, 32, 48, 64, 128)} != icons:
         raise ValueError('Unexpected icon files')
@@ -46,6 +49,9 @@ def build(folder):
     archive = folder / (name + '.zip')
     preview = folder / 'tabspool.html'
     subprocess.run(['node', 'scripts/preview.mjs', str(folder)], cwd=ROOT, check=True)
+    site = ROOT / 'docs/index.html'
+    if not site.is_file() or site.read_bytes() != preview.read_bytes():
+        raise ValueError('Run npm run pages first. The hosted and offline apps must match.')
     with ZipFile(archive, 'w') as output:
         for filename, data in entries():
             info = ZipInfo(filename, (2026, 1, 1, 0, 0, 0))

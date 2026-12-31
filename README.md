@@ -1,87 +1,100 @@
 # <img src="extension/mark.svg" width="36" align="absmiddle" alt=""> Tabspool
 
-You have an old list of 600 tabs. Chrome brought some back. **Which links are still missing?** Compare the list with your open windows or with a newer export. Review the difference, open a few links and keep your place.
+**Which tabs didn’t make it across?** You saved 600 links before switching computers. Your new browser already has some. Give Tabspool both lists to see what’s missing, keep the folders and bring back just those links.
 
-**[Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool-0.1.0.zip)** · [Download the offline comparison tool](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Try the example files](#find-the-ten-missing-links) · [Privacy](PRIVACY.md)
+[Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool-0.2.0.zip) · [Try the two example files](#find-the-ten-missing-links) · [Privacy](PRIVACY.md)
 
 <picture>
-  <source media="(max-width: 600px)" srcset="docs/narrow.jpg">
-  <img src="docs/welcome.jpg" width="100%" alt="Tabspool’s orange spool and a space to paste a list or choose a file.">
+  <source media="(max-width: 600px)" srcset="docs/mobile-recovery.jpg">
+  <img src="docs/web-recovery.jpg" width="100%" alt="Ten missing bookmarks from a 17-tab list. Tabspool can save the ten as bookmarks or copy their URLs.">
 </picture>
 
 ## Find the ten missing links
 
-1. Open the standalone **tabspool.html** file in a browser or use the [extension](#install-in-desktop-chrome).
-2. Choose [reading-list.txt](examples/reading-list.txt). There are 17 rows, with two repeated addresses.
-3. Select **Compare lists** and choose [already-saved.txt](examples/already-saved.txt). Its five addresses match seven of the original rows.
-4. Choose **Export** and save the ten ready links as text. The first three are the train routes, travel notes and illustrated editions.
+For the quickest tour, open the web app, select **Try a comparison** and choose **Review A without B**. To reproduce it with files, follow these steps.
 
-The ZIP includes both example files. **Try an example list** opens a separate practice session. Choose **Try a second list** to see the comparison, then rehearse a batch. Practice leaves the websites closed.
+1. Download [reading-list.txt](examples/reading-list.txt) and [already-saved.txt](examples/already-saved.txt). Both are in the extension ZIP too.
+2. Open **tabspool.html**. Select both files together or drop them on the page. The comparison labels them A and B. Choose the side containing `reading-list.txt` to recover its extra links.
+3. Five different addresses appear in both files. They account for seven of the original 17 rows. Check the remaining **10 ready** links. The first three are the train routes, travel notes and illustrated editions.
+4. Choose **Save 10 bookmarks** and import the HTML file through your browser’s bookmark manager. **Copy ready URLs** gives you one address per line, with no titles or headings.
 
-![The result of comparing the two files, showing the ten links still missing and a preview of the first three.](docs/compare.jpg)
+You can also paste an older list, choose **Review tabs → Compare lists** and paste a more recent list. The order matters. Matching addresses in the second list are skipped. Only the matching row numbers are saved.
+
+<p>
+  <img src="docs/phone.jpg" width="31%" alt="The web app on a 390-pixel screen, showing where to paste a list or choose two files">
+  <img src="docs/pair.jpg" width="31%" alt="Choosing which file to recover after finding ten unique addresses in the first and none in the second">
+  <img src="docs/mobile-recovery.jpg" width="31%" alt="Saving ten bookmarks or copying the URLs on a narrow screen">
+</p>
+
+## Pick the right version
+
+| Task | Web or offline HTML | Desktop Chrome extension |
+| --- | :---: | :---: |
+| Compare two exports without visiting their links | Yes | Yes |
+| Copy URLs or export bookmarks, text and progress | Yes | Yes |
+| Resume after closing the page | Load saved JSON | Within a Chrome session |
+| Open small batches in the background | — | Yes |
+| Check open windows or back them up | — | Optional permission |
+
+The web build in `docs/index.html` and downloadable HTML have identical contents. The app includes the artwork, fonts and scripts and runs directly from a local file. Keep private exports and your clipboard safe. There are no accounts or analytics.
 
 ## Restore part of a session
 
-Paste a OneTab export, a plain list or a browser bookmark export. Enter `41–70` in **Range**, filter by group or search for a title. Tab numbers stay tied to the original order. You can also enter several ranges, such as `12, 20–25, 83`.
+In the extension, paste a OneTab export, choose browser bookmarks HTML or drop a saved list. **Try an example list** lets you rehearse without visiting a single website.
 
-- Select a title to inspect its address. Uncheck rows to leave them out. An identical link earlier in the file won’t block one you deliberately selected in a different range.
-- **Skip tabs already open** checks regular Chrome windows with your permission. The extension checks again before opening the batch. If a link has since opened, you can review the updated selection.
-- Choose 1, 3, 5 or 10 tabs per batch. Each batch starts with your click. Opened tabs stay in the background. **Stop after this tab** pauses the rest.
-- Export your progress as JSON before restarting Chrome. If you close the extension in the middle of a batch, **Check first** helps resolve the one tab that may have opened.
+![The desktop extension checks the same two files and shows three ready tabs in the next batch.](docs/compare.jpg)
+
+- Enter `41–70` in **Range**, filter by group or search for a title. Tab numbers stay tied to the original order. Combine ranges with commas, such as `12, 20–25, 83`.
+- Select a title to inspect its address. Uncheck rows to exclude them. A duplicate outside the chosen range won’t block a link inside it.
+- **Skip tabs already open** checks regular Chrome windows with your permission. If the selection changes before you open the batch, Tabspool stops so you can review it again.
+- Choose 1, 3, 5 or 10 tabs per batch. Each batch needs a click. **Stop after this tab** pauses the rest. If the app closes during a batch, **Check first** marks the tab that may have opened.
+- Choose **Export** to save progress as JSON, download just the ready links as browser bookmarks or text, or copy ready URLs.
 
 <details>
-<summary><strong>See the practice session and narrow-window layouts</strong></summary>
+<summary><strong>See the extension’s practice list and compact layouts</strong></summary>
 
-![Rehearsing a batch without visiting any of the example sites.](docs/sample.jpg)
+![Rehearsing a batch without visiting the example sites.](docs/sample.jpg)
 
 <p>
-  <img src="docs/narrow.jpg" width="31%" alt="Import at a width of 390 pixels">
-  <img src="docs/queue.jpg" width="31%" alt="A three-tab batch with a file comparison active">
-  <img src="docs/export.jpg" width="31%" alt="Save a JSON backup or export selected links as text">
+  <img src="docs/narrow.jpg" width="31%" alt="The Chrome extension at a width of 390 pixels">
+  <img src="docs/queue.jpg" width="31%" alt="Previewing a batch of three tabs">
+  <img src="docs/export.jpg" width="31%" alt="The export menu includes JSON, text, bookmarks and clipboard">
 </p>
 
-These are Chrome desktop views at a width of 390 pixels. The extension requires desktop Chrome.
+These are narrow **desktop** views. The phone previews above show the web app.
 </details>
-
-## Choose a version
-
-| | Standalone HTML | Chrome extension |
-| --- | :---: | :---: |
-| Compare saved lists offline | Yes | Yes |
-| Export text and JSON | Yes | Yes |
-| Open batches in the background | — | Yes |
-| Resume after closing the tab | Load a saved file | During the same Chrome session |
-| Compare or back up open windows | — | Optional permission |
-
-The standalone file includes its scripts, fonts and artwork. Open it directly, even while offline. The only way to keep your work after closing the page is to export it.
 
 ## Install in desktop Chrome
 
-Download **tabspool-0.1.0.zip** from [Releases](https://github.com/jayantkjais/tabspool/releases/latest) and extract it. Keep the folder in a permanent location. In Chrome 116 or later, go to `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the **extension** folder containing `manifest.json`. Open Tabspool from the extensions menu. [Chrome’s installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) covers the unpacked extension flow.
+Download **tabspool-0.2.0.zip** from [Releases](https://github.com/jayantkjais/tabspool/releases/latest), extract it and keep the folder. In desktop Chrome 116 or later, go to `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the **extension** folder containing `manifest.json`. Open Tabspool from the extensions menu. [Chrome’s installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) covers the process.
 
-The unpacked build is for review. There is no Chrome Web Store installation or automatic update. Review links before opening them. The app never closes existing tabs.
+The unpacked extension has no automatic updates or Chrome Web Store installation. Review links before opening them. Tabspool never closes your tabs.
 
 ## What a backup preserves
 
-**Back up open tabs** writes regular web addresses and titles grouped by window. **Export → Save progress as JSON** also remembers which rows you’ve opened, excluded or matched. To resume, choose that JSON as your list.
+**Back up open tabs** saves regular web addresses and titles by Chrome window. **Export → Save progress as JSON** keeps the original list, exclusions, filters, matched row numbers and progress. Save a copy before restarting Chrome or updating the extension. Choose that JSON as your list to resume.
 
-Tabspool needs a saved list or an open window to work from. It cannot reconstruct lost browser data, logins, scroll positions or unsaved forms. It won’t read incognito windows, internal Chrome pages, local files referenced by a bookmark or addresses with embedded credentials.
+Tabspool needs a saved list or an open window. It cannot reconstruct lost session data, logins, scroll positions or unsaved forms. It ignores private windows, internal Chrome pages, local files referenced by a bookmark and addresses with embedded credentials.
 
-The tool accepts up to 50,000 entries and 12 MiB of UTF-8 text. Chrome’s session storage limit can require a smaller file. A saved address includes the complete path, query and fragment after browser normalization. The app does not follow redirects or strip query parameters to guess whether two different addresses lead to the same content. See [formats and recovery](docs/format.md).
+Each file can contain up to 50,000 entries and 12 MiB of UTF-8 text. Chrome’s session storage limit can require a smaller list. A web address includes its path, query and fragment after browser normalization. Tabspool doesn’t visit a link to follow redirects or guess that two different URLs show the same content. See [formats and recovery](docs/format.md).
 
 ## Build and test
 
-The extension runs directly from `extension/`. Development uses Node.js 22.18 or later, Python 3.9 or later and desktop Chrome with the development protocol for loading unpacked extensions.
+The extension runs directly from `extension/`. Development uses Node.js 22.18 or later, Python 3.9 or later and desktop Chrome with the development protocol for loading unpacked extensions. Set `CHROME_BIN` to the browser executable if needed.
 
 ```sh
 npm ci --ignore-scripts --no-bin-links
 npm test
 npm run build
 npm run test:preview
+npm run pages
+npm run test:pages
 npm run test:browser
 python3 -I -B scripts/package.py
 ```
 
-The browser tests launch a disposable profile. A local web server counts real requests from the batch test. No personal Chrome profile is read. A separate test fixture grants tab access for the window comparison checks. The shipping manifest requests that permission only when you use the feature. See the [test guide](docs/testing.md).
+The build creates `.artifacts/tabspool.html`. The Pages command writes the same standalone document as `docs/index.html`. Serve `docs/` as a static site. Rebuild both after editing the extension. Packaging produces the release ZIP, HTML and checksum file in `.artifacts/`.
+
+Tests use disposable profiles. A local server counts requests from the batch test. A separate fixture grants tab access to check open windows. The shipping manifest requests that permission only when you use those features. See the [test guide](docs/testing.md).
 
 Tabspool code and original artwork are [MIT licensed](LICENSE). [Bricolage Grotesque](extension/fonts/bricolage-OFL.txt), [Public Sans](extension/fonts/public-sans-OFL.txt) and [JetBrains Mono](extension/fonts/jetbrains-mono-OFL.txt) keep their SIL Open Font Licenses.

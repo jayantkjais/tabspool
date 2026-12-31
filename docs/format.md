@@ -21,6 +21,16 @@ The text exporter uses this format. It omits unsupported input. Exporting the re
 
 Choose a Netscape-style browser export with folder headings and links. Tabspool reads names and web addresses, skips favicons and never renders the file as a web page. It joins nested folder names with a slash. It does not import arbitrary tab-manager databases, browser profile directories, compressed archives or full web pages as sessions.
 
+**Save bookmarks** writes a new Netscape-style HTML file from the ready links. Import that file through your browser’s bookmark manager. It contains no original markup, favicons, creation times or browser-specific data. The combined folder path becomes one folder label. A folder that recurs later can appear twice so the links stay in their original order. Importing the same file again may duplicate bookmarks.
+
+**Copy ready URLs** copies just the web addresses, one per line. It skips titles and groups. The browser may require manual copying from the selected text.
+
+## Compare two files
+
+Choose one file or two together. With two files, A and B follow picker order. Check their names and counts before choosing the side to recover. A unique link is a normalized web address found only on that side. One address can occur in several groups. Pair counts ignore those repeats and unsupported addresses. Once you choose a side, the app honors that file’s filters and progress and replaces any earlier saved comparison.
+
+The newest comparison can also come from pasting a list into **Compare lists**, selecting a file there or dropping a single file while reviewing a real list. A second file containing no supported links is rejected. Any previous comparison stays in place.
+
 ## Progress file
 
 Tabspool reads and writes a UTF-8 JSON object with the schema identifier `tabspool/v1`. The name and rows are strings. The progress sets contain one-based row numbers. The optional comparison records only matching row numbers. It cannot reconstruct the second list. A short example follows.
@@ -47,7 +57,7 @@ The Chrome extension first records one pending row in **held**, requests a tab, 
 
 ## Limits
 
-- 50,000 rows, 12 MiB input and 8,192 characters per URL. Split unusually large exports. Titles are shortened to 300 characters and group names to 120.
+- 50,000 rows, 12 MiB per input and 8,192 characters per URL. Split unusually large exports. Titles are shortened to 300 characters and group names to 120.
 - The group menu shows up to 500 names plus any preserved selection. Search includes titles, groups and addresses.
 - A JSON backup preserves the original row positions. Invalid addresses become blank rows to avoid retaining unsafe or sensitive input.
 - You can remove a file comparison without losing progress. If the compared list has changed, choose **Replace comparison** to load its current contents.
