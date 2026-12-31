@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Open a saved tab list in small batches. Filter, skip duplicates and save your progress without closing your open tabs.">
+  <title>Tabspool · Restore saved tabs</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 1 1 10 0v3M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM12 14v3"/></symbol>
+    <symbol id="i-sample" viewBox="0 0 24 24"><path d="M6 4h7l5 5v10q0 2-2 2H6q-2 0-2-2V6q0-2 2-2ZM13 4v6h5M8 13h6m-6 4h3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.4A9 9 0 0 1 9.6 3.5a9 9 0 1 0 10.9 10.9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.3 1.3M18 18l1 1M5 19l1.3-1.3M18 6l1-1"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM9.1 9a3 3 0 0 1 5.9.6c0 2.4-3 2.6-3 4.2m0 3.1v.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m-14 0L19 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24"><path d="M7 16H5q-2 0-2-2V5q0-2 2-2h11q2 0 2 2v2M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Zm-2 4h14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5q0-1 2-1h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 10h18"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M8 5H6q-2 0-2 2v12q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-2M9 3h6q1 0 1 1v2q0 1-1 1H9Q8 7 8 6V4q0-1 1-1ZM8 12h8m-8 4h5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 6M4 4v6h6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 11v5m0-9v.1"/></symbol>
+  </svg>
+  <header class="top wrap">
+    <button id="home" aria-label="Tabspool home"><img src="mark.svg" alt="" width="39" height="39">Tabspool</button>
+    <nav aria-label="Utilities">
+      <button id="backup" class="navbtn" hidden><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-windows"/></svg><span>Back up open tabs</span></button>
+      <button id="help" class="navbtn"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-help"/></svg><span>Help</span></button>
+      <button id="theme" class="icon" aria-label="Switch color theme"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-moon"/></svg></button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div id="error" role="alert" hidden tabindex="-1"><span></span><button class="icon" id="dismiss" aria-label="Dismiss"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button></div>
+    <section id="start" aria-labelledby="headline">
+      <div class="introduction">
+        <svg class="spool" aria-hidden="true" viewBox="0 0 460 226" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="hatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <path d="M0 0V5" stroke="#422b22" stroke-width="1" opacity=".42"/>
+    </pattern>
+    <pattern id="paperlines" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(44)">
+      <path d="M0 0V3" stroke="#f6bb92" stroke-width=".7"/>
+    </pattern>
+    <path id="card" d="M0 4Q0 0 4 0H25L32 7H91Q96 7 96 12V63Q96 68 91 68H5Q0 68 0 63Z"/>
+    <g id="bar">
+      <path d="M0 21V10Q0 -8 77 -9Q154 -9 154 10V21Q154 40 77 40T0 21Z" fill="#e67a43"/>
+      <path d="M0 21V10Q0 -8 77 -9Q154 -9 154 10V21Q154 40 77 40T0 21Z" fill="url(#hatch)"/>
+      <ellipse cx="77" cy="10" rx="77" ry="19" fill="#f9ca8d"/>
+      <ellipse cx="77" cy="10" rx="71" ry="15.5" stroke-width=".8"/>
+      <ellipse cx="77" cy="10" rx="22" ry="6" fill="#362622"/>
+    </g>
+  </defs>
+  <path d="M11 174Q80 151 155 164Q194 164 232 180C272 195 186 201 127 199C48 197 -22 184 11 174" fill="url(#hatch)" opacity=".55"/>
+  <path d="M187 147C285 162 226 215 288 200C329 190 296 141 371 159Q417 171 445 141" stroke="#ce3b1e" stroke-width="3.5" stroke-linecap="round"/>
+  <g stroke="#322123" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-12 131 112)">
+    <use href="#bar" x="52" y="143"/>
+    <path d="M66 24H192V153Q190 167 129 168Q66 168 66 153Z" fill="#af301a"/>
+    <rect x="63" y="34" width="132" height="123" rx="11" fill="#eb4926"/>
+    <g stroke-width="1.4" stroke="#872416">
+    <path d="M65 34Q60 37 67 40Q130 62 193 39Q198 36 193 33" fill="#e84424"/>
+    <path d="M65 41Q60 44 67 47Q130 69 193 46Q198 43 193 40" fill="#e84424"/>
+    <path d="M65 48Q60 51 67 54Q130 76 193 53Q198 50 193 47" fill="#e84424"/>
+    <path d="M65 55Q60 58 67 61Q130 83 193 60Q198 57 193 54" fill="#e84424"/>
+    <path d="M65 62Q60 65 67 68Q130 90 193 67Q198 64 193 61" fill="#e84424"/>
+    <path d="M65 69Q60 72 67 75Q130 97 193 74Q198 71 193 68" fill="#e84424"/>
+    <path d="M65 76Q60 79 67 82Q130 104 193 81Q198 78 193 75" fill="#e84424"/>
+    <path d="M65 83Q60 86 67 89Q130 111 193 88Q198 85 193 82" fill="#e84424"/>
+    <path d="M65 90Q60 93 67 96Q130 118 193 95Q198 92 193 89" fill="#e84424"/>
+    <path d="M65 97Q60 100 67 103Q130 125 193 102Q198 99 193 96" fill="#e84424"/>
+    <path d="M65 104Q60 107 67 110Q130 132 193 109Q198 106 193 103" fill="#e84424"/>
+    <path d="M65 111Q60 114 67 117Q130 139 193 116Q198 113 193 110" fill="#e84424"/>
+    <path d="M65 118Q60 121 67 124Q130 146 193 123Q198 120 193 117" fill="#e84424"/>
+    <path d="M65 125Q60 128 67 131Q130 153 193 130Q198 127 193 124" fill="#e84424"/>
+    <path d="M65 132Q60 135 67 138Q130 160 193 137Q198 134 193 131" fill="#e84424"/>
+    <path d="M65 139Q60 142 67 145Q130 167 193 144Q198 141 193 138" fill="#e84424"/>
+    <path d="M65 146Q60 149 67 152Q130 174 193 151Q198 148 193 145" fill="#e84424"/>
+    <path d="M65 153Q60 156 67 159Q130 181 193 158Q198 155 193 152" fill="#e84424"/>
+    </g>
+    <path d="M65 90Q133 95 191 60M65 97Q129 101 193 67M66 105Q126 113 194 73M64 112Q118 132 192 81" stroke="#9e2819" stroke-width="6"/>
+    <path d="M65 90Q133 95 191 60M65 97Q129 101 193 67M66 105Q126 113 194 73M64 112Q118 132 192 81" stroke="#f66538" stroke-width="4"/>
+    <path d="M76 41Q68 103 76 154L98 160Q86 89 98 46Z" fill="url(#paperlines)" stroke="none" opacity=".64"/>
+    <use href="#bar" x="52" y="15"/>
+  </g>
+  <g class="paperflight" stroke="#382725" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(319 25) rotate(12)"><use href="#card" fill="#dc6b3b"/><use href="#card" fill="url(#hatch)"/></g>
+    <g transform="translate(288 40) rotate(3)"><use href="#card" fill="#fcc894"/><path d="M3 20H94M13 12h2m6 0h2"/></g>
+    <g transform="translate(245 70) rotate(-10) scale(1.15)">
+      <use href="#card" fill="#fffdf6"/><path d="M1 21H95M10 13h1m6 0h1m6 0h1M53 35h30M53 43h25M53 51h16"/>
+      <rect x="11" y="29" width="32" height="29" rx="2" fill="#e9dbc8"/>
+      <circle cx="32" cy="37" r="3.5" fill="#e84424" stroke="none"/>
+      <path d="M12 54L24 40L30 49L35 45L42 55" fill="#6e927b" stroke="#425142" stroke-width="1.3"/>
+    </g>
+  </g>
+  <path class="spun" d="M88 147C141 136 205 101 251 142Q284 172 320 147C349 127 371 151 390 152" stroke="#e44821" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M221 53l11 13m-3-28 19 20m-3-26 10 13" stroke="#c05229" stroke-width="1.9" stroke-linecap="round"/>
+</svg>
+        <h1 id="headline">Open a few tabs<br> at a time.</h1>
+        <p id="lead">Choose the links you need from a saved list. Skip duplicates and pick up where you left off.</p>
+      </div>
+      <div class="entry">
+        <div class="row">
+          <label for="paste">Your tab list</label>
+          <button id="insert" class="link"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-clipboard"/></svg> Paste</button>
+        </div>
+        <div class="paper">
+          <textarea id="paste" wrap="off" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="formats" placeholder="Paste one link per line…"></textarea>
+          <div class="row fileline">
+            <button id="pick" class="light"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-folder"/></svg> Choose file</button>
+            <span>or drop it here</span>
+          </div>
+        </div>
+        <input id="file" type="file" accept=".txt,.html,.htm,.json,.tsv,text/plain,text/html,application/json" hidden>
+        <p id="formats">OneTab text, bookmarks HTML or Tabspool JSON</p>
+        <button id="import" class="primary">Review tabs <svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></button>
+        <button id="sample" class="link"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-sample"/></svg> Try an example list</button>
+      </div>
+    </section>
+    <section id="desk" aria-labelledby="listName" hidden>
+      <div class="summary">
+        <div class="identity">
+          <button class="icon" id="back" aria-label="Back to import"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-back"/></svg></button>
+          <div><h1 tabindex="-1" id="listName"></h1><p id="caption"></p></div>
+        </div>
+        <div class="management">
+          <button class="light" id="compare"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-windows"/></svg><span>Compare lists</span></button>
+          <button class="light" id="export"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-download"/></svg><span>Export</span></button>
+          <button class="link" id="clear">Clear list</button>
+        </div>
+      </div>
+      <div id="sampleNote" class="notice" hidden><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-info"/></svg><span>Example list. Rehearse a batch here without opening any websites.</span><button id="sampleCompare" class="link">Try a second list</button></div>
+      <div id="unsure" class="notice" hidden><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-info"/></svg><span></span><button class="link" id="findHeld">Check rows</button></div>
+      <div class="columns">
+        <section class="collection" aria-label="Tab selection">
+          <div class="filters">
+            <label class="search"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-search"/></svg><input type="search" id="query" aria-label="Find a tab by title, website or group" maxlength="180" placeholder="Find a tab or site"></label>
+            <label class="range"><span>Range</span><input type="text" id="range" aria-label="Tab numbers or ranges" aria-describedby="rangeError" autocapitalize="none" maxlength="1000" spellcheck="false" placeholder="1–10"></label>
+            <label class="select"><select aria-label="Tab group" id="group"><option value="">All groups</option></select><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></label>
+          </div>
+          <p class="hint" id="groupInfo" hidden></p>
+          <div class="filterline"><div class="choices" id="views" role="group" aria-label="Show rows"></div><button id="reset" class="link">Reset filters</button></div>
+          <div id="rangeError" role="alert" hidden></div>
+          <div class="listhead"><input id="markAll" type="checkbox" aria-label="Include all eligible tabs on this page">
+            <label for="markAll">This page</label><span id="pageInfo"></span></div>
+          <div id="empty" hidden><p></p><button id="seeAll" class="link">Show all tabs</button></div>
+          <ol id="rows" aria-label="Saved tabs"></ol>
+          <div class="pager">
+            <button id="prev" class="light"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-prev"/></svg> Previous</button>
+            <span id="pages"></span>
+            <button id="next" class="light">Next <svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-next"/></svg></button>
+          </div>
+        </section>
+        <aside id="rail">
+          <div class="ticket">
+            <div class="row"><h2 id="queueTitle">Next batch</h2><button id="refresh" class="icon" title="Refresh open tab list" aria-label="Refresh open tab list"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-refresh"/></svg></button></div>
+            <p id="scope"></p>
+            <div id="preview" tabindex="-1"></div>
+            <fieldset id="sizes"><legend>Tabs per batch</legend>
+              <div><label><input type="radio" name="batch" value="1"><span>1</span></label><label><input type="radio" name="batch" value="3" checked><span>3</span></label><label><input type="radio" name="batch" value="5"><span>5</span></label><label><input type="radio" name="batch" value="10"><span>10</span></label></div>
+            </fieldset>
+            <button id="action" class="primary"></button>
+            <button id="pause" class="light" hidden>Stop after this tab</button>
+            <p id="progress" role="status"></p>
+            <div id="comparison">
+              <div id="reference" hidden><p></p><button class="link" id="clearReference">Remove comparison</button></div>
+              <label><input id="detect" type="checkbox"><span>Skip tabs already open</span></label>
+              <p id="why">Optional. Chrome will ask for permission to read open tab addresses.</p>
+              <input id="referenceFile" type="file" accept=".txt,.tsv,.html,.htm,.json,text/plain,text/html,application/json" hidden>
+            </div>
+          </div>
+          <p class="hint" id="memory"></p>
+        </aside>
+      </div>
+    </section>
+    <div id="locked" hidden class="notice"><span>Tabspool is open in another tab. Use that tab or close it and try again here.</span><button class="light" id="retry">Try again</button></div>
+    <div id="resume" hidden class="notice"><span></span><button class="link" id="continue">Return to list</button></div>
+  </main>
+  <footer class="wrap"><span><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-lock"/></svg> Processed on this device</span><button id="privacy" class="link">How it works</button></footer>
+  <div id="drop" hidden>Drop your saved tab list</div>
+  <dialog id="sheet" aria-labelledby="modalTitle">
+    <div class="row"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Close"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button></div>
+    <div id="content"></div><div id="buttons"></div>
+  </dialog>
+  <div class="sr" id="announcement" aria-live="polite"></div>
+</body>
+</html>

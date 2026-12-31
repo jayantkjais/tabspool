@@ -1,0 +1,33 @@
+Tabspool
+========
+
+To open tabs in Chrome
+
+1. Extract the ZIP and keep this folder in an ordinary location.
+2. Open chrome://extensions in desktop Chrome.
+3. Enable Developer mode. Choose Load unpacked and select the folder
+   named extension, the folder that contains manifest.json.
+4. Open Tabspool from the extensions menu. Try an example list first.
+   Rehearsing the example will not open any websites.
+
+To compare two lists
+
+Choose examples/reading-list.txt and then Compare lists. Choose
+examples/already-saved.txt. You should see 10 ready links from 17 rows.
+Two of the five matching addresses occur twice. Choose Export to save
+just the missing links. Opening a real batch visits those websites.
+
+To keep your place
+
+Export progress as JSON before restarting Chrome or updating Tabspool.
+Choose the JSON file next time to restore your queue. Titles and URLs may
+contain private information. Keep the backup safe.
+
+If the extension closes in the middle of a batch, Check first marks links
+whose status is uncertain. Inspect your tabs before retrying those links.
+
+To work without installing the extension
+
+Download tabspool.html from the same release. Open it in your browser to
+compare lists and save text files while offline. It cannot read your
+windows or open batches. Export your progress before closing the page.

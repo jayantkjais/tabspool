@@ -1,0 +1,11 @@
+._*
+.DS_Store
+.taste-skill/
+.unslop-anything/
+.artifacts/
+extension/art/
+node_modules/
+*.zip
+*.log
+.env*
+__pycache__/
