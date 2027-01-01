@@ -15,6 +15,7 @@ To check a release after extracting the ZIP, point `TABSPOOL_DIR` at the extract
 - Import a downloaded bookmarks file into a disposable browser profile. Check folder labels, link counts and order. Native file dialogs and browser-specific import rules need a manual check.
 - Toggle the optional permission, decline it and verify imported lists still work. Grant access, compare windows, then turn it off. Confirm access is removed.
 - Load the same list twice and reject replacement. Verify the selection is intact.
+- Compare the two example files and choose **Review A without B**. Filter to `1–2` and check that only one bookmark is ready to save, even though five links match across seven rows in the full list. Clear the filter to restore all ten ready links.
 - Open a backup, filter by group and original row number, and inspect a duplicate before switching copies.
 - Close the workbench before the batch completes. Check that no extra tabs open on return.
 - Test a narrow window, larger text, keyboard-only navigation, reduced motion and dark mode. Check that each batch and comparison can be understood without relying on color.

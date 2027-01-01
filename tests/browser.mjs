@@ -107,6 +107,15 @@ async function main(state) {
   await p.getByRole('button',by('Review A without B')).click();
   await p.waitForSelector('#desk:visible');
   assert.deepEqual(await tabs(p),['1','3','5']);
+  assert.equal(await p.textContent('#reference p'),'Full list · 2 shared links across 2 rows.');
+  await p.fill('#range','1-2');
+  assert.equal(await p.innerText('#scope'),'Filtered list · 1 ready · 1 skipped');
+  await p.uncheck('#rows [data-position="1"] input');
+  assert.equal(await p.innerText('#scope'),'Filtered list · 0 ready · 2 skipped');
+  assert.equal(await p.textContent('#reference p'),'Full list · 2 shared links across 2 rows.');
+  await p.click('#clearReference');
+  assert(!await p.isVisible('#reference'));
+  assert.equal(await p.innerText('#scope'),'Filtered list · 1 ready · 1 skipped');
   assert.equal(requests.length,0);
   await clear(p);
   console.log('Mixed file and paste comparison did not open any tabs');

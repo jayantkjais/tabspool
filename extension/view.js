@@ -193,8 +193,9 @@ export function render(list,ui) {
   const matches=$('reference').querySelector('p');
   if (list.matched) {
     const unique=new Set(Array.from(list.matched,n=>list.rows[n-1].url)).size;
-    matches.textContent=unique?count(list.matched.size,'row')+' skipped. The other list contains '+
-      count(unique,'matching link')+'.':'The lists have no addresses in common.';
+    // Matches belong to the original list, even for previously opened or excluded rows.
+    matches.textContent=unique?'Full list · '+count(unique,'shared link')+' across '+
+      count(list.matched.size,'row')+'.':'The lists have no addresses in common.';
   } else matches.textContent='';
   $('compare').querySelector('span').textContent=list.matched?'Replace comparison':'Compare lists';
   $('sampleCompare').hidden=!!list.matched;
@@ -203,8 +204,10 @@ export function render(list,ui) {
   $('refresh').hidden=ui.open===null;
   $('why').textContent=ui.open!==null?'Checked across regular windows. Turn off to remove access to tab addresses.':
     'Optional. Chrome will ask for permission to read open tab addresses.';
+  const {range,group,search}=list.options;
+  const filtered=range.trim()||group||search.trim();
   $('scope').textContent=problem?'Fix the range before continuing.':
-    number(queue.length)+' ready  ·  '+number(totals.paused)+' skipped';
+    (filtered?'Filtered list · ':'')+number(queue.length)+' ready  ·  '+number(totals.paused)+' skipped';
   $('queueTitle').textContent=web?'Restore list':'Next batch';
   $('sizes').hidden=web;
   const preview=$('preview');

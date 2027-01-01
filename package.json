@@ -1,6 +1,6 @@
 {
   "name": "tabspool",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Compare saved tab lists and bookmarks, then restore the missing links in batches.",
   "license": "MIT",

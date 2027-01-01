@@ -14,10 +14,13 @@ To compare two lists
 
 Choose Compare lists. In A, choose examples/reading-list.txt. In B, choose
 examples/already-saved.txt. Select Find missing links, then choose
-Review A without B. You should see 10 ready links
-from 17 rows. Two of the five matching addresses occur twice. Use Export
-to save just the missing links as bookmarks, text or plain URLs on the
-clipboard. Opening a real batch visits those websites.
+Review A without B. You should see 10 ready links from 17 rows. Two of
+the five matching addresses occur twice.
+
+Enter 1-2 in Range. The filtered list shows one ready link and one
+skipped row. The full list still has five shared links across seven rows.
+Reset filters to restore all ten missing links. Use Export to save them
+as bookmarks, text or plain URLs. Opening a real batch visits those sites.
 
 To keep your place
 

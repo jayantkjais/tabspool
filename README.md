@@ -2,7 +2,7 @@
 
 **Bring back the links your new browser missed.** Compare a OneTab export, browser bookmarks or pasted URLs with what you already saved. Download the missing bookmarks or reopen them a few at a time in Chrome.
 
-**[Open Tabspool](https://jayantkjais.github.io/tabspool/)** · [Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/download/v0.3.0/tabspool-0.3.0.zip) · [Privacy](PRIVACY.md)
+**[Open Tabspool](https://jayantkjais.github.io/tabspool/)** · [Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/download/v0.3.1/tabspool-0.3.1.zip) · [Privacy](PRIVACY.md)
 
 <a href="https://jayantkjais.github.io/tabspool/"><picture>
   <source media="(max-width: 600px)" srcset="docs/phone.jpg">
@@ -20,6 +20,8 @@ To reproduce the example yourself, open **Compare lists**.
 3. Click **Find missing links**, then **Review A without B**. Five addresses match seven rows because two appear twice. The other **10 links** are ready to save.
 4. Choose **Save 10 bookmarks**. Import that HTML file through your browser’s bookmark manager. **Copy ready URLs** gives you one address per line instead.
 
+After **Review A without B**, try `1–2` in **Range**. The **Filtered list** now has one link ready and one row skipped. The **Full list** still shows five shared links across seven rows because it covers all 17 tabs. Clear the filter to save all ten missing links.
+
 Both inputs accept a file or pasted text. To compare two files in one step, drop both on the page. Check which one is A before you pick a direction. If you only need to remove duplicates, start in **One list**.
 
 <picture>
@@ -33,7 +35,7 @@ Both inputs accept a file or pasted text. To compare two files in one step, drop
 
 <p>
   <img src="docs/phone.jpg" width="31%" alt="Comparing a file and pasted links on a phone">
-  <img src="docs/pair.jpg" width="31%" alt="Choosing which list to recover after finding ten unique addresses in A and none in B">
+  <img src="docs/pair.jpg" width="31%" alt="List A has ten extra addresses. All addresses in B are already in A.">
   <img src="docs/mobile-recovery.jpg" width="31%" alt="Saving ten bookmarks or copying the URLs on a narrow screen">
 </p>
 </details>
@@ -80,7 +82,7 @@ These are narrow **desktop** views. The phone previews above show the web app.
 
 ## Install in desktop Chrome
 
-Download **tabspool-0.3.0.zip** from [Releases](https://github.com/jayantkjais/tabspool/releases/latest), extract it and keep the folder. In desktop Chrome 116 or later, go to `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the **extension** folder containing `manifest.json`. Open Tabspool from the extensions menu. [Chrome’s installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) covers the process.
+Download **tabspool-0.3.1.zip** from [Releases](https://github.com/jayantkjais/tabspool/releases/latest), extract it and keep the folder. In desktop Chrome 116 or later, go to `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the **extension** folder containing `manifest.json`. Open Tabspool from the extensions menu. [Chrome’s installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) covers the process.
 
 The unpacked extension has no automatic updates or Chrome Web Store installation. Review links before opening them. Tabspool never closes your tabs.
 

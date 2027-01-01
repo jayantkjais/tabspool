@@ -350,7 +350,7 @@ function comparePair(a,b) {
   const summary=el('div',null,'difference');
   const item=(side,list,total)=>{
     const row=el('div');
-    row.append(el('span',side),el('strong',list.name),el('span',count(total,'unique link')));
+    row.append(el('span',side),el('strong',list.name),el('span',count(total,'link')+' only in '+side));
     summary.append(row);
   };
   item('A',a,onlyA);

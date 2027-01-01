@@ -62,7 +62,7 @@ async function comparePanes(p) {
   assert.equal(await p.inputValue('#pasteB'),existing);
   await p.press('#import','Enter');
   await p.waitForSelector('#sheet[open]');
-  assert.deepEqual(await p.locator('.difference span:last-child').allTextContents(),['10 unique links','0 unique links']);
+  assert.deepEqual(await p.locator('.difference span:last-child').allTextContents(),['10 links only in A','0 links only in B']);
   await p.keyboard.press('Escape');
 
   // A bad file must never clear a good attachment or its underlying draft.
@@ -81,6 +81,26 @@ async function comparePanes(p) {
   await p.getByRole('button',{name:'Review A without B'}).click();
   await p.waitForSelector('#desk:visible');
   assert.equal(await p.innerText('#listName'),'reading-list.txt');
+  // A range changes what will be saved. Full-list matches include repeats.
+  const full='Full list · 5 shared links across 7 rows.';
+  assert.equal(await p.textContent('#reference p'),full);
+  await p.fill('#range','1–2');
+  assert.equal(await p.innerText('#scope'),'Filtered list · 1 ready · 1 skipped');
+  assert.equal(await p.textContent('#reference p'),full);
+  assert.equal(await p.textContent('#action'),'Save 1 bookmark');
+  await p.fill('#range','3–1');
+  assert.equal(await p.innerText('#scope'),'Fix the range before continuing.');
+  assert(await p.isDisabled('#action'));
+  await p.fill('#range','');
+  await p.fill('#query','not-present-123');
+  assert.equal(await p.innerText('#scope'),'Filtered list · 0 ready · 0 skipped');
+  assert.equal(await p.textContent('#reference p'),full);
+  await p.fill('#query','');
+  await p.selectOption('#group',{label:'Weekend trip'});
+  assert.equal(await p.innerText('#scope'),'Filtered list · 2 ready · 4 skipped');
+  await p.click('#reset');
+  assert.equal(await p.innerText('#scope'),'10 ready · 7 skipped');
+  assert.equal(await p.textContent('#reference p'),full);
   assert.equal(await p.textContent('#action'),'Save 10 bookmarks');
   await p.click('#clear');
   await p.click('#buttons .primary');
@@ -125,7 +145,7 @@ async function exercise({context,src}) {
   await drop(p,two);
   await p.waitForSelector('#sheet[open]');
   await layout(p);
-  assert.deepEqual(await p.locator('.difference span:last-child').allTextContents(),['10 unique links','1 unique link']);
+  assert.deepEqual(await p.locator('.difference span:last-child').allTextContents(),['10 links only in A','1 link only in B']);
   assert.match(await p.textContent('#content'),/5 distinct links in both/);
   await p.getByRole('button',{name:'Review B without A'}).press('Enter');
   await p.waitForSelector('#desk:visible');
