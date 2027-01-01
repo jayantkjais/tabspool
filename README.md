@@ -2,19 +2,19 @@
 
 **Which tabs didn’t make it across?** You saved 600 links before switching computers. Your new browser already has some. Give Tabspool both lists to see what’s missing, keep the folders and bring back just those links.
 
-[Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool-0.2.0.zip) · [Try the two example files](#find-the-ten-missing-links) · [Privacy](PRIVACY.md)
+**[Open Tabspool](https://jayantkjais.github.io/tabspool/)** · [Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool-0.2.0.zip) · [Try the two example files](#find-the-ten-missing-links) · [Privacy](PRIVACY.md)
 
-<picture>
+<a href="https://jayantkjais.github.io/tabspool/"><picture>
   <source media="(max-width: 600px)" srcset="docs/mobile-recovery.jpg">
   <img src="docs/web-recovery.jpg" width="100%" alt="Ten missing bookmarks from a 17-tab list. Tabspool can save the ten as bookmarks or copy their URLs.">
-</picture>
+</picture></a>
 
 ## Find the ten missing links
 
-For the quickest tour, open the web app, select **Try a comparison** and choose **Review A without B**. To reproduce it with files, follow these steps.
+For the quickest tour, [open the web app](https://jayantkjais.github.io/tabspool/), select **Try a comparison** and choose **Review A without B**. To reproduce it with files, follow these steps.
 
 1. Download [reading-list.txt](examples/reading-list.txt) and [already-saved.txt](examples/already-saved.txt). Both are in the extension ZIP too.
-2. Open **tabspool.html**. Select both files together or drop them on the page. The comparison labels them A and B. Choose the side containing `reading-list.txt` to recover its extra links.
+2. Open [Tabspool](https://jayantkjais.github.io/tabspool/) or your downloaded **tabspool.html**. Select both files together or drop them on the page. The comparison labels them A and B. Choose the side containing `reading-list.txt` to recover its extra links.
 3. Five different addresses appear in both files. They account for seven of the original 17 rows. Check the remaining **10 ready** links. The first three are the train routes, travel notes and illustrated editions.
 4. Choose **Save 10 bookmarks** and import the HTML file through your browser’s bookmark manager. **Copy ready URLs** gives you one address per line, with no titles or headings.
 
