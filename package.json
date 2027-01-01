@@ -1,8 +1,8 @@
 {
   "name": "tabspool",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Preview and restore saved browser tabs in batches.",
+  "description": "Compare saved tab lists and bookmarks, then restore the missing links in batches.",
   "license": "MIT",
   "type": "module",
   "engines": {

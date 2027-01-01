@@ -36,101 +36,114 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 11v5m0-9v.1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.4M3 12h.4M3 18h.4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M10 8.4v7.2l5.6-3.6Z" fill="currentColor" stroke-width="1.4"/></symbol>
   </svg>
-  <header class="top wrap">
-    <button id="home" aria-label="Tabspool home"><img src="mark.svg" alt="" width="39" height="39">Tabspool</button>
+  <header><div class="top wrap">
+    <button id="home" aria-label="Tabspool home"><img src="mark.svg" alt="" width="36" height="36">Tabspool</button>
     <nav aria-label="Utilities" id="topTools">
       <button id="getExtension" class="navbtn" hidden aria-label="Get the Chrome extension"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-download"/></svg><span>Chrome extension</span></button>
       <button id="backup" class="navbtn" hidden><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-windows"/></svg><span>Back up open tabs</span></button>
       <button id="help" class="navbtn"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-help"/></svg><span>Help</span></button>
       <button id="theme" class="icon" aria-label="Switch color theme"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-moon"/></svg></button>
     </nav>
-  </header>
+  </div></header>
   <main class="wrap">
     <noscript>Enable JavaScript to compare bookmarks on this device. No files are sent to a server.</noscript>
     <div id="error" role="alert" hidden tabindex="-1"><span></span><button class="icon" id="dismiss" aria-label="Dismiss"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button></div>
     <section id="start" aria-labelledby="headline">
       <div class="introduction">
-        <svg class="spool" aria-hidden="true" viewBox="0 0 460 226" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <pattern id="hatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
-      <path d="M0 0V5" stroke="#422b22" stroke-width="1" opacity=".42"/>
-    </pattern>
-    <pattern id="paperlines" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(44)">
-      <path d="M0 0V3" stroke="#f6bb92" stroke-width=".7"/>
-    </pattern>
-    <path id="card" d="M0 4Q0 0 4 0H25L32 7H91Q96 7 96 12V63Q96 68 91 68H5Q0 68 0 63Z"/>
-    <g id="bar">
-      <path d="M0 21V10Q0 -8 77 -9Q154 -9 154 10V21Q154 40 77 40T0 21Z" fill="#e67a43"/>
-      <path d="M0 21V10Q0 -8 77 -9Q154 -9 154 10V21Q154 40 77 40T0 21Z" fill="url(#hatch)"/>
-      <ellipse cx="77" cy="10" rx="77" ry="19" fill="#f9ca8d"/>
-      <ellipse cx="77" cy="10" rx="71" ry="15.5" stroke-width=".8"/>
-      <ellipse cx="77" cy="10" rx="22" ry="6" fill="#362622"/>
-    </g>
-  </defs>
-  <path d="M11 174Q80 151 155 164Q194 164 232 180C272 195 186 201 127 199C48 197 -22 184 11 174" fill="url(#hatch)" opacity=".55"/>
-  <path d="M187 147C285 162 226 215 288 200C329 190 296 141 371 159Q417 171 445 141" stroke="#ce3b1e" stroke-width="3.5" stroke-linecap="round"/>
-  <g stroke="#322123" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-12 131 112)">
-    <use href="#bar" x="52" y="143"/>
-    <path d="M66 24H192V153Q190 167 129 168Q66 168 66 153Z" fill="#af301a"/>
-    <rect x="63" y="34" width="132" height="123" rx="11" fill="#eb4926"/>
-    <g stroke-width="1.4" stroke="#872416">
-    <path d="M65 34Q60 37 67 40Q130 62 193 39Q198 36 193 33" fill="#e84424"/>
-    <path d="M65 41Q60 44 67 47Q130 69 193 46Q198 43 193 40" fill="#e84424"/>
-    <path d="M65 48Q60 51 67 54Q130 76 193 53Q198 50 193 47" fill="#e84424"/>
-    <path d="M65 55Q60 58 67 61Q130 83 193 60Q198 57 193 54" fill="#e84424"/>
-    <path d="M65 62Q60 65 67 68Q130 90 193 67Q198 64 193 61" fill="#e84424"/>
-    <path d="M65 69Q60 72 67 75Q130 97 193 74Q198 71 193 68" fill="#e84424"/>
-    <path d="M65 76Q60 79 67 82Q130 104 193 81Q198 78 193 75" fill="#e84424"/>
-    <path d="M65 83Q60 86 67 89Q130 111 193 88Q198 85 193 82" fill="#e84424"/>
-    <path d="M65 90Q60 93 67 96Q130 118 193 95Q198 92 193 89" fill="#e84424"/>
-    <path d="M65 97Q60 100 67 103Q130 125 193 102Q198 99 193 96" fill="#e84424"/>
-    <path d="M65 104Q60 107 67 110Q130 132 193 109Q198 106 193 103" fill="#e84424"/>
-    <path d="M65 111Q60 114 67 117Q130 139 193 116Q198 113 193 110" fill="#e84424"/>
-    <path d="M65 118Q60 121 67 124Q130 146 193 123Q198 120 193 117" fill="#e84424"/>
-    <path d="M65 125Q60 128 67 131Q130 153 193 130Q198 127 193 124" fill="#e84424"/>
-    <path d="M65 132Q60 135 67 138Q130 160 193 137Q198 134 193 131" fill="#e84424"/>
-    <path d="M65 139Q60 142 67 145Q130 167 193 144Q198 141 193 138" fill="#e84424"/>
-    <path d="M65 146Q60 149 67 152Q130 174 193 151Q198 148 193 145" fill="#e84424"/>
-    <path d="M65 153Q60 156 67 159Q130 181 193 158Q198 155 193 152" fill="#e84424"/>
-    </g>
-    <path d="M65 90Q133 95 191 60M65 97Q129 101 193 67M66 105Q126 113 194 73M64 112Q118 132 192 81" stroke="#9e2819" stroke-width="6"/>
-    <path d="M65 90Q133 95 191 60M65 97Q129 101 193 67M66 105Q126 113 194 73M64 112Q118 132 192 81" stroke="#f66538" stroke-width="4"/>
-    <path d="M76 41Q68 103 76 154L98 160Q86 89 98 46Z" fill="url(#paperlines)" stroke="none" opacity=".64"/>
-    <use href="#bar" x="52" y="15"/>
-  </g>
-  <g class="paperflight" stroke="#382725" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">
-    <g transform="translate(319 25) rotate(12)"><use href="#card" fill="#dc6b3b"/><use href="#card" fill="url(#hatch)"/></g>
-    <g transform="translate(288 40) rotate(3)"><use href="#card" fill="#fcc894"/><path d="M3 20H94M13 12h2m6 0h2"/></g>
-    <g transform="translate(245 70) rotate(-10) scale(1.15)">
-      <use href="#card" fill="#fffdf6"/><path d="M1 21H95M10 13h1m6 0h1m6 0h1M53 35h30M53 43h25M53 51h16"/>
-      <rect x="11" y="29" width="32" height="29" rx="2" fill="#e9dbc8"/>
-      <circle cx="32" cy="37" r="3.5" fill="#e84424" stroke="none"/>
-      <path d="M12 54L24 40L30 49L35 45L42 55" fill="#6e927b" stroke="#425142" stroke-width="1.3"/>
-    </g>
-  </g>
-  <path class="spun" d="M88 147C141 136 205 101 251 142Q284 172 320 147C349 127 371 151 390 152" stroke="#e44821" stroke-width="4.2" stroke-linecap="round"/>
-  <path d="M221 53l11 13m-3-28 19 20m-3-26 10 13" stroke="#c05229" stroke-width="1.9" stroke-linecap="round"/>
-</svg>
-        <h1 id="headline">Open a few tabs<br> at a time.</h1>
-        <p id="lead">Choose the links you need from a saved list. Skip duplicates and pick up where you left off.</p>
+        <div>
+          <h1 id="headline">Restore saved tabs</h1>
+          <p id="lead">Choose the tabs to reopen, skip duplicates and restore a few at a time.</p>
+        </div>
+        <svg class="spool" viewBox="0 0 310 136" fill="none" aria-hidden="true">
+          <defs>
+            <path id="tabShape" d="M0 8a8 8 0 0 1 8-8h21c6 0 7 10 13 10h50a8 8 0 0 1 8 8v51a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z"/>
+            <path id="wrapLine" d="M0 0q27 9 56 0"/>
+          </defs>
+          <g class="cards" stroke-width="2.2" stroke-linejoin="round">
+            <use href="#tabShape" transform="translate(28 35) rotate(-13)" fill="#88affd" stroke="#2248bc"/>
+            <use href="#tabShape" transform="translate(48 14) rotate(1)" fill="#315af6" stroke="#173fb4"/>
+            <g transform="translate(68 24) rotate(10)">
+              <use href="#tabShape" fill="#fefeff" stroke="#244bcc"/>
+              <path d="M1 23h98" stroke="#244bcc"/>
+              <path d="M73 11h15v29l-7.5-5-7.5 5Z" fill="#ffbc49" stroke="#344579"/>
+              <g transform="translate(25 46)" stroke="#2456f5" stroke-width="2">
+                <circle r="11" fill="#ddecff"/><ellipse rx="5" ry="11"/><path d="M-11 0h22"/>
+              </g>
+              <path d="M46 46h21m-21 8h36M15 66h58" stroke="#a8c2ff" stroke-width="4.2" stroke-linecap="round"/>
+            </g>
+          </g>
+          <path class="strand" d="M254 75c-49 19-49 64-94 50-39-12-3-37 5-16 7 20-48 24-90 5Q38 99 19 114" stroke-width="3.6" stroke-linecap="round"/>
+          <g transform="translate(198 7) rotate(15 41 59)" stroke-linejoin="round" stroke="#143db8" stroke-width="2.1">
+            <path d="M3 95v10c0 18 79 18 79 0V95" fill="#1f49cb"/>
+            <ellipse cx="42.5" cy="95" rx="39.5" ry="13.3" fill="#90aeff"/>
+            <path d="M14 23h57v68c0 12-57 12-57 0Z" fill="#3158f8"/>
+            <g transform="translate(15 33)" stroke="#abcfff" stroke-width="1.9">
+              <use href="#wrapLine"/><use href="#wrapLine" y="6"/><use href="#wrapLine" y="12"/>
+              <use href="#wrapLine" y="18"/><use href="#wrapLine" y="24"/><use href="#wrapLine" y="30"/>
+              <use href="#wrapLine" y="36"/><use href="#wrapLine" y="42"/><use href="#wrapLine" y="48"/>
+              <use href="#wrapLine" y="54"/>
+            </g>
+            <path d="M14 75c18-2 43-17 57-31v9c-13 15-39 29-57 32Z" fill="#f5fbff" stroke-width="1.5"/>
+            <path d="M3 15v10c0 18 79 18 79 0V15" fill="#2252e1"/>
+            <ellipse cx="42.5" cy="15" rx="39.5" ry="13.3" fill="#99bcff"/>
+            <ellipse cx="42.5" cy="15" rx="13.4" ry="4.8" fill="#133aaf" stroke="none"/>
+          </g>
+        </svg>
       </div>
       <div class="entry">
-        <div class="row">
-          <label for="paste">Your tab list</label>
-          <button id="insert" class="link"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-clipboard"/></svg> Paste</button>
+        <div class="modes">
+          <div role="group" aria-label="Import mode">
+            <button id="oneList" aria-controls="panes" aria-pressed="true"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-list"/></svg>One list</button>
+            <button id="twoLists" aria-controls="panes" aria-pressed="false"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-windows"/></svg>Compare lists</button>
+          </div>
+          <button id="sample"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-play"/></svg><span>Try <span class="long">an example</span><span class="short">sample</span></span></button>
         </div>
         <div class="paper">
-          <textarea id="paste" wrap="off" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="formats" placeholder="Paste one link per line…"></textarea>
-          <div class="row fileline">
-            <button id="pick" class="light"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-folder"/></svg> Choose files</button>
-            <span>or drop up to two</span>
+          <div id="panes">
+            <div class="pane" id="paneA">
+              <div class="toolbar">
+                <label for="paste">Saved tabs</label>
+                <button id="pick" class="fileButton"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-folder"/></svg><span>Choose files</span></button>
+                <input id="file" type="file" multiple accept=".txt,.html,.htm,.json,.tsv,text/plain,text/html,application/json" hidden>
+                <button id="insert" class="pasteButton"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-clipboard"/></svg><span>Paste</span></button>
+              </div>
+              <div class="editor">
+                <div class="gutter" aria-hidden="true">1</div>
+                <textarea id="paste" wrap="off" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint formats" placeholder="Paste one link per line…"></textarea>
+                <div class="attachment" hidden>
+                  <svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-sample"/></svg><div><strong></strong><p></p></div>
+                  <button class="icon" id="removeA" aria-label="Remove file from list A"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button>
+                  <ol aria-label="First links in file"></ol>
+                </div>
+              </div>
+            </div>
+            <div class="pane" id="paneB" hidden>
+              <div class="toolbar">
+                <label for="pasteB">B · Already saved</label>
+                <button id="pickB" class="fileButton"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-folder"/></svg><span>Choose files</span></button>
+                <input id="fileB" type="file" multiple accept=".txt,.html,.htm,.json,.tsv,text/plain,text/html,application/json" hidden>
+                <button id="insertB" class="pasteButton"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-clipboard"/></svg><span>Paste</span></button>
+              </div>
+              <div class="editor">
+                <div class="gutter" aria-hidden="true"></div>
+                <textarea id="pasteB" wrap="off" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint formats" placeholder="Paste one link per line…"></textarea>
+                <div class="attachment" hidden>
+                  <svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-sample"/></svg><div><strong></strong><p></p></div>
+                  <button class="icon" id="removeB" aria-label="Remove file from list B"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button>
+                  <ol aria-label="First links in file"></ol>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="submit">
+            <span id="hint">Drop a file here or drop two to compare.</span>
+            <button id="import" class="primary"><span>Review tabs</span><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></button>
           </div>
         </div>
-        <input id="file" type="file" multiple accept=".txt,.html,.htm,.json,.tsv,text/plain,text/html,application/json" hidden>
-        <p id="formats">OneTab text, bookmarks HTML or Tabspool JSON. Choose two files to compare them.</p>
-        <button id="import" class="primary">Review tabs <svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></button>
-        <button id="sample" class="link"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-sample"/></svg> Try an example list</button>
+        <p id="formats"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-info"/></svg><span>OneTab text, bookmarks HTML or Tabspool JSON</span><span>12 MiB per file</span></p>
       </div>
     </section>
     <section id="desk" aria-labelledby="listName" hidden>
@@ -193,7 +206,10 @@
     <div id="locked" hidden class="notice"><span>Tabspool is open in another tab. Use that tab or close it and try again here.</span><button class="light" id="retry">Try again</button></div>
     <div id="resume" hidden class="notice"><span></span><button class="link" id="continue">Return to list</button></div>
   </main>
-  <footer class="wrap"><span><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-lock"/></svg> Processed on this device</span><button id="privacy" class="link">Privacy</button></footer>
+  <footer><div class="wrap">
+    <span><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-lock"/></svg>Your lists stay on this device</span>
+    <button id="privacy" class="link">Privacy</button>
+  </div></footer>
   <div id="drop" hidden>Drop a list or two files to compare</div>
   <dialog id="sheet" aria-labelledby="modalTitle">
     <div class="row"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Close"><svg class="ic" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button></div>

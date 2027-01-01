@@ -10,7 +10,7 @@ The web page and standalone HTML keep lists in page memory. Closing or reloading
 
 ## Optional access to open tabs
 
-**Compare lists** needs no access to open tabs. It saves the row numbers that match the second list. It does not keep that second file in your backup.
+**Compare lists** needs no access to open tabs. A pasted draft stays in page memory while you switch import modes or temporarily cover it with a file. Starting a new review clears the drafts. The comparison saves the row numbers that match the second list. It does not keep that second file in your backup.
 
 **Skip tabs already open** and **Back up open tabs** need Chrome’s optional `tabs` permission. This allows access to tab URLs and titles. Tabspool reads regular windows and ignores incognito tabs and unsupported addresses. Its manifest grants no access to page contents and includes no content scripts. See [Chrome’s tabs API](https://developer.chrome.com/docs/extensions/reference/api/tabs#permissions).
 

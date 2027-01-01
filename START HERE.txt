@@ -7,13 +7,14 @@ To open tabs in Chrome
 2. Open chrome://extensions in desktop Chrome.
 3. Enable Developer mode. Choose Load unpacked and select the folder
    named extension, the folder that contains manifest.json.
-4. Open Tabspool from the extensions menu. Try an example list first.
+4. Open Tabspool from the extensions menu. Choose Try an example first.
    Rehearsing the example will not open any websites.
 
 To compare two lists
 
-Choose examples/reading-list.txt and examples/already-saved.txt together.
-Review the side labeled reading-list.txt. You should see 10 ready links
+Choose Compare lists. In A, choose examples/reading-list.txt. In B, choose
+examples/already-saved.txt. Select Find missing links, then choose
+Review A without B. You should see 10 ready links
 from 17 rows. Two of the five matching addresses occur twice. Use Export
 to save just the missing links as bookmarks, text or plain URLs on the
 clipboard. Opening a real batch visits those websites.

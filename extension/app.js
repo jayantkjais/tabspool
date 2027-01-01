@@ -39,10 +39,10 @@ function help() {
   const examples=el('code','https://example.org/ | A page title\nhttps://example.org/read\n\n# Books\nhttps://example.com/');
   dialog('How Tabspool works',[
     'Paste a OneTab export or one full web address per line. Blank lines separate groups. You can also choose a bookmarks HTML export or a Tabspool JSON backup.',
-    'Drop two files together to see what’s unique to each. Choose the list to recover. You can also start with one list, then use Compare lists to paste another.',
+    'Choose Compare lists. Put the older list in A and what you already saved in B. Paste either side or choose files, then pick Review A without B to keep missing links. You can also drop two files together.',
     examples,
     'For a section, enter 41–70 or 2, 8–12. The batch follows the range, search and group together. Numbers refer to the original rows. Select a title to see the full address.',
-    'Only the first eligible copy of each address is queued. Paths, query strings and fragments matter. If Chrome restored some tabs, compare open windows or a second saved list to skip matches.',
+    'Only the first eligible copy of each address is queued. Paths, query strings and fragments matter. Compare a second saved list to skip matches.',
     installed?'Review unfamiliar links before opening. Every batch needs a click. Opening a page contacts that website. The list itself stays in your browser.':
       'Save ready URLs as a bookmarks file to import into another browser. Copy ready URLs puts one address per line on your clipboard. The web app never opens the links.',
     'Use Export to keep a copy of your progress. A backup cannot recover tabs that were never saved or restore a signed-in session.'
@@ -132,15 +132,14 @@ function home() {
   $('resume').querySelector('span').textContent=list?'Resume '+list.name+' · '+count(list.rows.length):'';
   $('error').hidden=true;
   window.scrollTo(0,0);
-  (list?$('continue'):$('paste')).focus({preventScroll:true});
+  (list?$('continue'):$('paste').hidden?$('removeA'):$('paste')).focus({preventScroll:true});
 }
 
 function desk() {
   $('start').hidden=true;
   $('resume').hidden=true;
   $('desk').hidden=false;
-  $('paste').value='';
-  $('file').value='';
+  clearDrafts();
   $('progress').textContent='';
   selectList(list);
   refresh();
@@ -202,7 +201,8 @@ async function clearList() {
       if (id==='reference') $(id).querySelector('p').textContent='';
       else $(id).replaceChildren();
     }
-    for (const id of ['range','query','file','paste','referenceFile']) $(id).value='';
+    clearDrafts();
+    for (const id of ['range','query','file','fileB','referenceFile']) $(id).value='';
     $('group').replaceChildren(new Option('All groups',''));
   });
   if (!list) home();
@@ -215,7 +215,119 @@ bind('clear',()=>{
   ],[['Clear list',clearList,'primary'],['Keep list',()=>{}]]);
 });
 
-bind('import',()=>offer(parseInput($('paste').value)));
+// An attachment takes precedence over the draft underneath it. Removing it
+// restores that draft. Switching modes preserves both inputs until import.
+const panes=['A','B'].map((letter,i)=>{
+  const pane=$('pane'+letter);
+  const input=pane.querySelector('textarea');
+  const gutter=pane.querySelector('.gutter');
+  const attachment=pane.querySelector('.attachment');
+  const suffix=i?'B':'';
+  let file=null;
+
+  function attach(next) {
+    file=next;
+    attachment.hidden=!next;
+    gutter.hidden=input.hidden=!!next;
+    $('insert'+suffix).hidden=!!next;
+    attachment.querySelector('strong').textContent=next?.name||'';
+    attachment.querySelector('p').textContent=next?count(next.rows.length):'';
+    const preview=attachment.querySelector('ol');
+    preview.replaceChildren();
+    if (!next) return drawNumbers();
+    for (const row of next.rows) {
+      if (row.url) preview.append(el('li',row.title||new URL(row.url).host));
+      if (preview.childElementCount===3) break;
+    }
+  }
+
+  // Draw only the visible line numbers, including on large exports.
+  let lines=1;
+  function updateLines() {
+    const value=input.value;
+    lines=1;
+    for (let i=value.indexOf('\n');i!==-1;i=value.indexOf('\n',i+1)) lines++;
+    gutter.classList.toggle('wide',lines>999);
+    drawNumbers();
+  }
+  function drawNumbers() {
+    if (!input.clientHeight) return;
+    const height=parseFloat(getComputedStyle(input).lineHeight);
+    const start=Math.floor(input.scrollTop/height);
+    const size=Math.min(lines-start,Math.ceil(input.clientHeight/height)+1);
+    gutter.textContent=Array.from({length:size},(_,n)=>String(start+n+1)).join('\n');
+    gutter.scrollTop=input.scrollTop-start*height;
+  }
+  new ResizeObserver(drawNumbers).observe(input);
+  input.addEventListener('scroll',drawNumbers);
+  input.addEventListener('input',updateLines);
+  bind('remove'+letter,()=>{
+    attach(null);
+    input.focus();
+  });
+  bind('pick'+suffix,()=>$('file'+suffix).click());
+  bind('insert'+suffix,async()=>{
+    try {
+      const text=await navigator.clipboard.readText();
+      if (!text) throw Error('empty');
+      input.setRangeText(text,input.selectionStart,input.selectionEnd,'end');
+      updateLines();
+      input.focus();
+    } catch {
+      input.focus();
+      throw Error('Click inside the list and use the keyboard shortcut or Paste menu instead.');
+    }
+  });
+  return {
+    attach,
+    reset() {
+      input.value='';
+      updateLines();
+      attach(null);
+    },
+    read() {
+      if (file) return file;
+      if (!paired()) return parseInput(input.value);
+      if (!input.value.trim()) throw Error('Add links or a file to list '+letter+'.');
+      try { return parseInput(input.value,letter==='A'?'Recover from':'Already saved'); }
+      catch (error) { throw Error('List '+letter+' · '+error.message); }
+    }
+  };
+});
+
+function paired() { return !$('paneB').hidden; }
+
+function mode(pair) {
+  $('paneB').hidden=!pair;
+  $('oneList').setAttribute('aria-pressed',String(!pair));
+  $('twoLists').setAttribute('aria-pressed',String(pair));
+  $('file').multiple=!pair;
+  $('fileB').multiple=false;
+  $('paneA').querySelector('label').textContent=pair?'A · Recover from':'Saved tabs';
+  $('pick').querySelector('span').textContent=pair?'Choose file':'Choose files';
+  $('pickB').querySelector('span').textContent='Choose file';
+  $('import').querySelector('span').textContent=pair?'Find missing links':'Review tabs';
+  $('hint').textContent=pair?'Keep links in A that are missing from B.':'Choose one file or two to compare.';
+}
+
+function clearDrafts() {
+  panes.forEach(pane=>pane.reset());
+  mode(false);
+}
+
+bind('oneList',()=>mode(false));
+bind('twoLists',()=>mode(true));
+for (const id of ['oneList','twoLists']) {
+  $(id).addEventListener('keydown',event=>{
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const target=event.key==='ArrowRight'?'twoLists':'oneList';
+    $(target).focus();
+    $(target).click();
+  });
+}
+bind('import',()=>paired()?comparePair(panes[0].read(),panes[1].read()):offer(panes[0].read()));
+
 bind('sample',()=>{
   const example=sample();
   if (installed) return offer(example);
@@ -226,20 +338,6 @@ bind('sample',()=>{
   const second=parseInput(saved,'Example · Already saved');
   return comparePair(first,second);
 });
-bind('pick',()=>$('file').click());
-bind('insert',async()=>{
-  const target=$('paste');
-  try {
-    const text=await navigator.clipboard.readText();
-    if (!text) throw Error('empty');
-    target.setRangeText(text,target.selectionStart,target.selectionEnd,'end');
-    target.focus();
-  } catch {
-    target.focus();
-    throw Error('Click inside the list and use the keyboard shortcut or Paste menu instead.');
-  }
-});
-
 function applyComparison(other) {
   list.matched=matchSecondList(list,other);
   change({filters:true});
@@ -257,16 +355,14 @@ function comparePair(a,b) {
   };
   item('A',a,onlyA);
   item('B',b,onlyB);
-  const recover=(base,other)=>()=>{
-    base.matched=matchSecondList(base,other);
-    return offer(base);
-  };
+  // Keep an attached backup intact if the user cancels replacement.
+  const recover=(base,other)=>()=>offer({...base,matched:matchSecondList(base,other)});
   const message=onlyA+onlyB
-    ? 'Choose the file you want to recover. Shared links will be skipped.'
-    : 'Both files have the same web addresses. Titles, folders and repeated entries can differ.';
-  dialog('Compare two files',[
+    ? 'Choose the list to recover. Shared links will be skipped.'
+    : 'Both lists have the same web addresses. Titles, folders and repeated entries can differ.';
+  dialog('Compare two lists',[
     message,summary,
-    count(shared,'distinct link')+' in both files. Counts ignore unsupported addresses.'+
+    count(shared,'distinct link')+' in both lists. Counts ignore unsupported addresses.'+
       ([a,b].some(f=>f.done.size||f.excluded.size||f.held.size||f.options.group||f.options.range||f.options.search)?
         ' Saved filters and progress apply during review.':'')
   ],[
@@ -276,7 +372,7 @@ function comparePair(a,b) {
   ]);
 }
 
-async function fileInput(files,reference=false) {
+async function fileInput(files,reference=false,side=0) {
   if (!files.length||working) return;
   if (files.length>2||(reference&&files.length>1)) {
     throw Error(reference?'Choose a single comparison file.':'Choose a list or two files to compare.');
@@ -289,24 +385,41 @@ async function fileInput(files,reference=false) {
   if (!parsed) return;
   if (reference) return applyComparison(parsed[0]);
   if (parsed.length===2) return comparePair(...parsed);
+  if (paired()) {
+    panes[side].attach(parsed[0]);
+    $('remove'+(side?'B':'A')).focus({preventScroll:true});
+    announce(parsed[0].name+' added to list '+(side?'B':'A')+'.');
+    return;
+  }
   return offer(parsed[0]);
 }
 
-for (const id of ['file','referenceFile']) bind(id,e=>{
+for (const id of ['file','fileB','referenceFile']) bind(id,e=>{
   const files=Array.from(e.target.files);
   e.target.value='';
-  return fileInput(files,id==='referenceFile');
+  return fileInput(files,id==='referenceFile',id==='fileB'?1:0);
 },'change');
 
 let entered=0;
 function hasFiles(e) { return (e.dataTransfer?.types||[]).includes('Files'); }
 function acceptsDrop() { return owner&&!working&&!$('sheet').open; }
+function dropSide(e) {
+  return $('paneB').contains(e.target)?'B':'A';
+}
 window.addEventListener('dragenter',e=>{
   if (!hasFiles(e)) return;
   e.preventDefault();
   if (!acceptsDrop()) return;
   entered++;
+  if (paired()) {
+    const side=dropSide(e);
+    $('drop').dataset.side=side;
+    $('drop').textContent='Drop a file into '+side+' or two files to compare';
+    $('drop').hidden=false;
+    return;
+  }
   if (entered===1) {
+    delete $('drop').dataset.side;
     $('drop').textContent=$('desk').hidden?'Drop a list or two files to compare':
       list.demo?'Drop a list to leave the example':'Drop one file to compare with this list';
     $('drop').hidden=false;
@@ -325,7 +438,7 @@ window.addEventListener('drop',e=>{
   if (!acceptsDrop()) return;
   const files=Array.from(e.dataTransfer.files);
   if (!files.length) return fail(Error('Drop a saved file or use Choose files.'));
-  run(()=>fileInput(files,!$('desk').hidden&&!list.demo));
+  run(()=>fileInput(files,!$('desk').hidden&&!list.demo,dropSide(e)==='B'?1:0));
 });
 
 bind('compare',()=>{
@@ -607,6 +720,7 @@ bind('action',async()=>{
 // run the same queue twice or overwrite progress with an older snapshot.
 async function start() {
   owner=true;
+  mode(false);
   $('backup').hidden=!installed;
   $('getExtension').hidden=installed;
   if (!installed) {

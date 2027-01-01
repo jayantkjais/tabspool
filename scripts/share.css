@@ -1,0 +1,15 @@
+body{display:grid;grid-template-columns:1fr 510px;align-items:center;width:1200px;height:630px;background:linear-gradient(90deg,var(--paper) 69%,var(--bar) 69%);padding:36px 64px 36px 76px}
+article{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;justify-content:center}
+#home{font-size:2.65rem;gap:12px}
+#home img{width:54px;height:54px}
+h1{font-size:5.5rem;font-weight:690;line-height:.99;letter-spacing:-.025em;margin-top:31px}
+article p{font-size:1.7rem;color:var(--text);margin-top:24px;line-height:1.38}
+.spool{margin:27px 0 0 -18px;width:317px;max-width:none}
+aside{width:444px;justify-self:end}
+.ticket{padding:24px 30px 28px;border-radius:23px;box-shadow:0 11px 34px var(--shade)}
+.ticket h2{font-size:1.85rem}
+#scope{font-size:1.13rem}
+#preview{margin-block:16px 8px}
+.line strong,#action,#copyReady{font-size:1.17rem}
+.line small,.line .num,#preview .more{font-size:.98rem}
+#comparison{display:none}

@@ -25,9 +25,11 @@ Choose a Netscape-style browser export with folder headings and links. Tabspool 
 
 **Copy ready URLs** copies just the web addresses, one per line. It skips titles and groups. The browser may require manual copying from the selected text.
 
-## Compare two files
+## Compare saved lists
 
-Choose one file or two together. With two files, A and B follow picker order. Check their names and counts before choosing the side to recover. A unique link is a normalized web address found only on that side. One address can occur in several groups. Pair counts ignore those repeats and unsupported addresses. Once you choose a side, the app honors that file’s filters and progress and replaces any earlier saved comparison.
+Open **Compare lists**. Put the list you want to recover in A and the links you already have in B. Each accepts a pasted list or one file. Removing an attachment reveals any text you pasted underneath. Switching to **One list** keeps B in memory until you start a review. Use **Find missing links** to check the counts. **Review A without B** keeps addresses unique to A. Choose **Review B without A** for the reverse.
+
+You can also choose two files together in **One list**. With two files, A and B follow picker order. Check their names and counts before choosing the side to recover. A unique link is a normalized web address found only on that side. One address can occur in several groups. Pair counts ignore those repeats and unsupported addresses. Once you choose a side, the app honors that file’s filters and progress and replaces any earlier saved comparison.
 
 The newest comparison can also come from pasting a list into **Compare lists**, selecting a file there or dropping a single file while reviewing a real list. A second file containing no supported links is rejected. Any previous comparison stays in place.
 

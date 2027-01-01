@@ -20,7 +20,7 @@ async function layout(p) {
   const initial=p.viewportSize();
   for (const fontSize of [16,24]) {
     await p.evaluate(n=>document.documentElement.style.fontSize=n+'px',fontSize);
-    for(const w of [320,360,390,620,768,811,1060,1280,1920]) {
+    for(const w of [320,360,375,390,414,615,620,768,811,1060,1280,1920]) {
       await p.setViewportSize({width:w,height:w<615?568:826});
       const spill=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open]')]
         .map(e=>e.scrollWidth-e.clientWidth));
@@ -31,15 +31,64 @@ async function layout(p) {
   await p.setViewportSize(initial);
 }
 
-async function drop(p,files) {
-  await p.evaluate(files=>{
+async function drop(p,files,target="body") {
+  await p.evaluate(({files,target})=>{
     const transfer=new DataTransfer();
     for(const [name,text] of files) transfer.items.add(new File([text],name,{type:'text/plain'}));
     for (const type of ['dragenter','dragover','drop']) {
       const event=new DragEvent(type,{dataTransfer:transfer,bubbles:true,cancelable:true});
-      if (document.body.dispatchEvent(event)) throw Error(type+' was not intercepted');
+      if (document.querySelector(target).dispatchEvent(event)) throw Error(type+' was not intercepted');
     }
-  },files);
+  },{files,target});
+}
+
+async function comparePanes(p) {
+  await p.press('#oneList','ArrowRight');
+  assert(await p.locator('#twoLists').evaluate(node=>document.activeElement===node));
+  assert.equal(await p.getAttribute('#twoLists','aria-pressed'),'true');
+  assert.equal(await p.innerText('#hint'),'Keep links in A that are missing from B.');
+  await layout(p);
+  await p.fill('#paste',original);
+  await p.click('#import');
+  assert.match(await p.innerText('#error'),/list B/);
+  await p.fill('#pasteB','file:///invalid');
+  await p.click('#import');
+  assert.match(await p.innerText('#error'),/List B.*No usable links/);
+  await p.fill('#pasteB',existing);
+  await p.press('#twoLists','ArrowLeft');
+  assert(!await p.isVisible('#paneB'));
+  await p.click('#twoLists');
+  assert.equal(await p.inputValue('#paste'),original);
+  assert.equal(await p.inputValue('#pasteB'),existing);
+  await p.press('#import','Enter');
+  await p.waitForSelector('#sheet[open]');
+  assert.deepEqual(await p.locator('.difference span:last-child').allTextContents(),['10 unique links','0 unique links']);
+  await p.keyboard.press('Escape');
+
+  // A bad file must never clear a good attachment or its underlying draft.
+  await drop(p,[['already-saved.txt',existing]],'#pasteB');
+  await p.waitForSelector('#removeB:visible');
+  assert.equal(await p.locator('#paneB .attachment li').count(),3);
+  await p.setInputFiles('#fileB',file('broken.json','{'));
+  await p.waitForSelector('#error:visible');
+  assert.equal(await p.innerText('#paneB .attachment strong'),'already-saved.txt');
+  await p.click('#removeB');
+  assert.equal(await p.inputValue('#pasteB'),existing);
+  assert(await p.locator('#pasteB').evaluate(n=>document.activeElement===n));
+  await p.setInputFiles('#file',file('reading-list.txt',original));
+  await p.waitForSelector('#removeA:visible');
+  await p.click('#import');
+  await p.getByRole('button',{name:'Review A without B'}).click();
+  await p.waitForSelector('#desk:visible');
+  assert.equal(await p.innerText('#listName'),'reading-list.txt');
+  assert.equal(await p.textContent('#action'),'Save 10 bookmarks');
+  await p.click('#clear');
+  await p.click('#buttons .primary');
+  await p.waitForSelector('#start:not([inert])');
+  assert.equal(await p.getAttribute('#oneList','aria-pressed'),'true');
+  for (const id of ['#paste','#pasteB','#file','#fileB']) assert.equal(await p.inputValue(id),'');
+  assert.deepEqual(await p.locator('.attachment strong').allTextContents(),['','']);
+  console.log('Two-pane paste, mixed inputs, draft recovery, malformed files and clearing passed');
 }
 
 async function exercise({context,src}) {
@@ -56,12 +105,13 @@ async function exercise({context,src}) {
   await p.goto(src);
   await p.waitForSelector('#start:not([inert])');
   await p.evaluate(()=>document.fonts.ready);
-  assert.equal(await p.innerText('#headline'),'Find the missing tabs.');
+  assert.equal(await p.innerText('#headline'),'Recover missing tabs');
   assert(!await p.isVisible('#backup'));
   await p.click('#getExtension');
   assert.equal(await p.getAttribute('#content a','href'),'https://github.com/jayantkjais/tabspool/releases/latest');
   await p.keyboard.press('Escape');
   await layout(p);
+  await comparePanes(p);
   await p.getByRole('button',{name:'Try a comparison'}).press('Enter');
   await p.getByRole('button',{name:'Review A without B'}).click();
   await p.waitForSelector('#reference:visible');
@@ -170,6 +220,16 @@ async function phone({context,src}) {
   await p.goto(src);
   await p.waitForSelector('#start:not([inert])');
   await p.tap('#theme');
+  await p.setViewportSize({width:320,height:568});
+  for (const mode of ['#oneList','#twoLists']) {
+    await p.tap(mode);
+    const bottom=await p.locator('#import').evaluate(node=>node.getBoundingClientRect().bottom);
+    assert(bottom<=568,'Primary action must fit on a short phone');
+    assert(await p.locator('#oneList').evaluate(node=>
+      node.offsetTop===document.querySelector('#twoLists').offsetTop));
+  }
+  await p.tap('#oneList');
+  await p.setViewportSize({width:390,height:844});
   await p.fill('#paste',original);
   await p.tap('#import');
   await p.tap('#compare');
@@ -177,7 +237,7 @@ async function phone({context,src}) {
   await p.getByRole('button',{name:'Compare pasted links'}).tap();
   assert.equal(await p.textContent('#action'),'Save 10 bookmarks');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.paperflight')).animationName),'none');
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.strand')).animationName),'none');
   console.log('Touch, reduced motion and dark mode passed at 390 × 844');
 }
 

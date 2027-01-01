@@ -1,30 +1,42 @@
 # <img src="extension/mark.svg" width="36" align="absmiddle" alt=""> Tabspool
 
-**Which tabs didn’t make it across?** You saved 600 links before switching computers. Your new browser already has some. Give Tabspool both lists to see what’s missing, keep the folders and bring back just those links.
+**Bring back the links your new browser missed.** Compare a OneTab export, browser bookmarks or pasted URLs with what you already saved. Download the missing bookmarks or reopen them a few at a time in Chrome.
 
-**[Open Tabspool](https://jayantkjais.github.io/tabspool/)** · [Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool-0.2.0.zip) · [Try the two example files](#find-the-ten-missing-links) · [Privacy](PRIVACY.md)
+**[Open Tabspool](https://jayantkjais.github.io/tabspool/)** · [Download the offline app](https://github.com/jayantkjais/tabspool/releases/latest/download/tabspool.html) · [Get the Chrome extension](https://github.com/jayantkjais/tabspool/releases/download/v0.3.0/tabspool-0.3.0.zip) · [Privacy](PRIVACY.md)
 
 <a href="https://jayantkjais.github.io/tabspool/"><picture>
-  <source media="(max-width: 600px)" srcset="docs/mobile-recovery.jpg">
-  <img src="docs/web-recovery.jpg" width="100%" alt="Ten missing bookmarks from a 17-tab list. Tabspool can save the ten as bookmarks or copy their URLs.">
+  <source media="(max-width: 600px)" srcset="docs/phone.jpg">
+  <img src="docs/web.jpg" width="100%" alt="Recover links from a 17-tab reading list by comparing it with five URLs pasted from the new browser.">
 </picture></a>
 
 ## Find the ten missing links
 
-For the quickest tour, [open the web app](https://jayantkjais.github.io/tabspool/), select **Try a comparison** and choose **Review A without B**. To reproduce it with files, follow these steps.
+[Try the example in your browser](https://jayantkjais.github.io/tabspool/). Choose **Try a comparison** (**Try sample** on a phone), then **Review A without B**. Tabspool compares two saved lists without visiting the links.
 
-1. Download [reading-list.txt](examples/reading-list.txt) and [already-saved.txt](examples/already-saved.txt). Both are in the extension ZIP too.
-2. Open [Tabspool](https://jayantkjais.github.io/tabspool/) or your downloaded **tabspool.html**. Select both files together or drop them on the page. The comparison labels them A and B. Choose the side containing `reading-list.txt` to recover its extra links.
-3. Five different addresses appear in both files. They account for seven of the original 17 rows. Check the remaining **10 ready** links. The first three are the train routes, travel notes and illustrated editions.
-4. Choose **Save 10 bookmarks** and import the HTML file through your browser’s bookmark manager. **Copy ready URLs** gives you one address per line, with no titles or headings.
+To reproduce the example yourself, open **Compare lists**.
 
-You can also paste an older list, choose **Review tabs → Compare lists** and paste a more recent list. The order matters. Matching addresses in the second list are skipped. Only the matching row numbers are saved.
+1. In **A · Recover from**, choose [reading-list.txt](examples/reading-list.txt). This is the older list with 17 tabs.
+2. In **B · Already saved**, paste the five addresses in [already-saved.txt](examples/already-saved.txt) or choose the file.
+3. Click **Find missing links**, then **Review A without B**. Five addresses match seven rows because two appear twice. The other **10 links** are ready to save.
+4. Choose **Save 10 bookmarks**. Import that HTML file through your browser’s bookmark manager. **Copy ready URLs** gives you one address per line instead.
+
+Both inputs accept a file or pasted text. To compare two files in one step, drop both on the page. Check which one is A before you pick a direction. If you only need to remove duplicates, start in **One list**.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/mobile-recovery.jpg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/web-recovery.jpg">
+  <img src="docs/recovery.jpg" width="100%" alt="Ten ready links, seven skipped rows and a choice of saving bookmarks or copying URLs.">
+</picture>
+
+<details>
+<summary><strong>Follow the same comparison on a phone</strong></summary>
 
 <p>
-  <img src="docs/phone.jpg" width="31%" alt="The web app on a 390-pixel screen, showing where to paste a list or choose two files">
-  <img src="docs/pair.jpg" width="31%" alt="Choosing which file to recover after finding ten unique addresses in the first and none in the second">
+  <img src="docs/phone.jpg" width="31%" alt="Comparing a file and pasted links on a phone">
+  <img src="docs/pair.jpg" width="31%" alt="Choosing which list to recover after finding ten unique addresses in A and none in B">
   <img src="docs/mobile-recovery.jpg" width="31%" alt="Saving ten bookmarks or copying the URLs on a narrow screen">
 </p>
+</details>
 
 ## Pick the right version
 
@@ -40,7 +52,7 @@ The web build in `docs/index.html` and downloadable HTML have identical contents
 
 ## Restore part of a session
 
-In the extension, paste a OneTab export, choose browser bookmarks HTML or drop a saved list. **Try an example list** lets you rehearse without visiting a single website.
+In the extension, paste a OneTab export, choose browser bookmarks HTML or drop a saved list. **Try an example** lets you rehearse without visiting a single website.
 
 ![The desktop extension checks the same two files and shows three ready tabs in the next batch.](docs/compare.jpg)
 
@@ -52,6 +64,8 @@ In the extension, paste a OneTab export, choose browser bookmarks HTML or drop a
 
 <details>
 <summary><strong>See the extension’s practice list and compact layouts</strong></summary>
+
+![Pasting a trip plan into the extension before review.](docs/welcome.jpg)
 
 ![Rehearsing a batch without visiting the example sites.](docs/sample.jpg)
 
@@ -66,7 +80,7 @@ These are narrow **desktop** views. The phone previews above show the web app.
 
 ## Install in desktop Chrome
 
-Download **tabspool-0.2.0.zip** from [Releases](https://github.com/jayantkjais/tabspool/releases/latest), extract it and keep the folder. In desktop Chrome 116 or later, go to `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the **extension** folder containing `manifest.json`. Open Tabspool from the extensions menu. [Chrome’s installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) covers the process.
+Download **tabspool-0.3.0.zip** from [Releases](https://github.com/jayantkjais/tabspool/releases/latest), extract it and keep the folder. In desktop Chrome 116 or later, go to `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the **extension** folder containing `manifest.json`. Open Tabspool from the extensions menu. [Chrome’s installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) covers the process.
 
 The unpacked extension has no automatic updates or Chrome Web Store installation. Review links before opening them. Tabspool never closes your tabs.
 

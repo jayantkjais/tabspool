@@ -38,9 +38,20 @@ const html=(await read('extension/index.html'))
   .replace('Tabspool · Restore saved tabs','Tabspool · Compare bookmarks and recover missing tabs')
   .replace(/<meta name="description" [^>]*>/,
     '<meta name="description" content="Compare browser bookmarks, OneTab exports or saved tab lists on this device. Save missing links as bookmarks or copy just the URLs. No account or installation required.">')
-  .replace('Open a few tabs<br> at a time.','Find the missing tabs.')
-  .replace('Try an example list','Try a comparison')
-  .replace(/<p id="lead">[^<]*<\/p>/,'<p id="lead">Compare two saved lists. Save the missing links as bookmarks you can import into another browser.</p>')
+  .replace('>Restore saved tabs</h1>','>Recover missing tabs</h1>')
+  .replace('>an example</span>','>a comparison</span>')
+  .replace(/<p id="lead">[^<]*<\/p>/,'<p id="lead">Remove duplicates or compare two lists and save only the missing links as bookmarks.</p>')
+  .replace('<meta name="color-scheme"',`<meta name="theme-color" content="#204ced">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tabspool · Recover missing tabs">
+  <meta property="og:description" content="Compare two bookmark exports or saved tab lists, skip duplicates and save the missing links. Everything runs in your browser.">
+  <meta property="og:url" content="https://jayantkjais.github.io/tabspool/">
+  <meta property="og:image" content="https://jayantkjais.github.io/tabspool/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tabspool comparing saved tabs and bookmarks on this device.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme"`)
   .replace('</body>',()=>'<template id="license-notices">'+notices.join('\n\n')+'</template>\n<script>'+js+'</script>\n</body>');
 // Check markup only. The bookmark writer contains literal HREF attributes
 // in its JavaScript string templates. They aren't part of the app document.

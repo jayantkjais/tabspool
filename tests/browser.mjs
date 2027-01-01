@@ -99,6 +99,18 @@ async function main(state) {
   await clear(p);
   console.log('Keyboard, theme, example isolation and cancellation passed');
 
+  await p.click('#twoLists');
+  await p.fill('#paste',many(5));
+  await p.setInputFiles('#fileB',file('saved.txt',base+'2\n'+base+'4'));
+  await p.waitForSelector('#removeB:visible');
+  await p.click('#import');
+  await p.getByRole('button',by('Review A without B')).click();
+  await p.waitForSelector('#desk:visible');
+  assert.deepEqual(await tabs(p),['1','3','5']);
+  assert.equal(requests.length,0);
+  await clear(p);
+  console.log('Mixed file and paste comparison did not open any tabs');
+
   await p.fill('#paste','javascript:alert(1)');
   await p.click('#import');
   assert.match(await p.textContent('#error'),/No usable links/);
